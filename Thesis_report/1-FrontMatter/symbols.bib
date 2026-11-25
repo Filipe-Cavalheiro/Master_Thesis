@@ -352,8 +352,8 @@
 @symbol{d_pT,
   sort = {d_pT},
   type = {symbols},
-  name = {\ensuremath{\mathbf{d}_{iT}}},
-  description = {relative position of agent $i$ with respect to the target}
+  name = {\ensuremath{\mathbf{d}_{T}}},
+  description = {relative vector between a mesh vertex and the target \gls{target_pos}}
 }
 
 @symbol{sphere_radius,
@@ -604,22 +604,22 @@
 @symbol{d_pT_normal,
   sort = {d_pT_normal},
   type = {symbols},
-  name = {\ensuremath{d_{\mathcal{W}}}},
-  description = {signed distance travelled by the target past the wall along $\hat{\mathbf{n}}$ (negative before the wall)}
+  name = {\ensuremath{d_{T}^{\bot}}},
+  description = {signed distance between the target and the restricted-airspace boundary, positive outside}
 }
 
 @symbol{interpolation,
   sort = {interpolation},
   type = {symbols},
   name = {\ensuremath{u}},
-  description = {mesh morphing (interpolation) parameter, with stages $u_1$, $u_2$, $u_3$}
+  description = {interpolation parameter of the mesh controller, with stages $u_1$ and $u_2$}
 }
 
 @symbol{Horizon,
   sort = {Horizon},
   type = {symbols},
   name = {\ensuremath{H}},
-  description = {number of samples of the \gls{MPC} horizon}
+  description = {number of prediction points of the \gls{MPC} horizon}
 }
 
 @symbol{p_i_pos_h,
@@ -662,8 +662,8 @@
 @symbol{iter_opti,
   sort = {iter_opti},
   type = {symbols},
-  name = {\ensuremath{n_{\mathrm{ADMM}}}},
-  description = {maximum number of \gls{ADMM} iterations per control step}
+  name = {\ensuremath{n_{\mathrm{SQP}}}},
+  description = {maximum number of optimization iterations}
 }
 
 @symbol{P,
@@ -677,85 +677,85 @@
   sort = {qp_Q},
   type = {symbols},
   name = {\ensuremath{\mathbf{Q}}},
-  description = {Hessian of the quadratic \gls{MPC} cost}
+  description = {\gls{QP} Hessian (quadratic cost) matrix}
 }
 
 @symbol{qp_q,
   sort = {qp_q},
   type = {symbols},
-  name = {\ensuremath{\mathbf{q}_J}},
-  description = {linear term of the quadratic \gls{MPC} cost}
+  name = {\ensuremath{\mathbf{q}}},
+  description = {\gls{QP} linear cost vector}
 }
 
 @symbol{A_eq,
   sort = {A_eq},
   type = {symbols},
   name = {\ensuremath{\mathbf{A}_{\mathrm{eq}}}},
-  description = {initial-state constraint matrix}
+  description = {equality (initial-state) constraint matrix}
 }
 
 @symbol{B_eq,
   sort = {B_eq},
   type = {symbols},
-  name = {\ensuremath{\mathbf{b}_{\mathrm{eq}}}},
-  description = {initial-state vector (position, velocity, acceleration)}
+  name = {\ensuremath{\mathbf{B}_{\mathrm{eq}}}},
+  description = {equality (initial-state) constraint vector}
 }
 
 @symbol{A_obs,
   sort = {A_obs},
   type = {symbols},
-  name = {\ensuremath{\mathbf{A}_o}},
-  description = {stacked sampling matrix of the separation and airspace constraints}
+  name = {\ensuremath{\mathbf{A}_{\mathrm{obs}}}},
+  description = {obstacle-aware equality constraint matrix}
 }
 
 @symbol{B_obs,
   sort = {B_obs},
   type = {symbols},
-  name = {\ensuremath{\mathbf{b}_o}},
-  description = {projected (feasible) samples of the separation and airspace constraints}
+  name = {\ensuremath{\mathbf{B}_{\mathrm{obs}}}},
+  description = {obstacle-aware equality constraint vector}
 }
 
 @symbol{G_ineq,
   sort = {G_ineq},
   type = {symbols},
   name = {\ensuremath{\mathbf{G}}},
-  description = {stacked velocity and acceleration sampling matrix}
+  description = {inequality constraint matrix (velocity and acceleration limits)}
 }
 
 @symbol{h_ineq,
   sort = {h_ineq},
   type = {symbols},
-  name = {\ensuremath{\mathbf{b}_g}},
-  description = {projected (feasible) velocity and acceleration samples}
+  name = {\ensuremath{\mathbf{h}}},
+  description = {inequality constraint bound vector}
 }
 
 
 @symbol{lambda_obs,
   sort = {lambda_obs},
   type = {symbols},
-  name = {\ensuremath{\boldsymbol{\lambda}_o}},
-  description = {Lagrange multipliers of the separation and airspace constraints}
+  name = {\ensuremath{\boldsymbol{\lambda}_{\mathrm{obs}}}},
+  description = {Lagrange multiplier of the obstacle equality constraints}
 }
 
 @symbol{lambda_ineq,
   sort = {lambda_ineq},
   type = {symbols},
-  name = {\ensuremath{\boldsymbol{\lambda}_g}},
-  description = {Lagrange multipliers of the velocity and acceleration constraints}
+  name = {\ensuremath{\boldsymbol{\lambda}_{\mathrm{ineq}}}},
+  description = {Lagrange multiplier of the inequality constraints}
 }
 
 @symbol{rho_obs,
   sort = {rho_obs},
   type = {symbols},
-  name = {\ensuremath{\rho_o}},
-  description = {penalty parameter of the separation and airspace constraints}
+  name = {\ensuremath{\rho_{\mathrm{obs}}}},
+  description = {penalty parameter of the obstacle equality constraints}
 }
 
 @symbol{rho_ineq,
   sort = {rho_ineq},
   type = {symbols},
-  name = {\ensuremath{\rho_g}},
-  description = {penalty parameter of the velocity and acceleration constraints}
+  name = {\ensuremath{\rho_{\mathrm{ineq}}}},
+  description = {penalty parameter of the inequality constraints}
 }
 
 @symbol{lagrangian,
@@ -769,7 +769,7 @@
   sort = {A_bar},
   type = {symbols},
   name = {\ensuremath{\bar{\mathbf{A}}}},
-  description = {augmented (KKT) Hessian of the control-point update}
+  description = {system matrix of the control-point update}
 }
 
 @symbol{B_bar,
@@ -783,7 +783,7 @@
   sort = {M_mesh},
   type = {symbols},
   name = {\ensuremath{\mathcal{M}}},
-  description = {formation mesh (set of vertices and triangular faces)}
+  description = {set of mesh vertices}
 }
 
 @symbol{N_M,
@@ -796,8 +796,8 @@
 @symbol{sigma,
   sort = {sigma},
   type = {symbols},
-  name = {\ensuremath{\sigma_w}},
-  description = {width of the velocity-dependent vertex weighting}
+  name = {\ensuremath{\sigma}},
+  description = {spread of the velocity-dependent Gaussian weighting}
 }
 
 

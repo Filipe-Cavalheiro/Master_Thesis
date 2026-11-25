@@ -16,7 +16,7 @@
 \section{Introduction}
 \label{sec.3:Introduction}
 
-Several concepts are required for a proper understanding of this thesis, some of which have not yet been introduced in the state of the art presented in chapter~\ref{cha:State of the art}. This chapter covers collision avoidance and safety-critical control, polynomial and Bernstein trajectory representations, Euclidean projections and the \gls{ADMM} used by the trajectory planner, the vehicle model and its low-level controller, Lyapunov stability, Lloyd's algorithm (including its geodesic version on meshes), network topologies and consensus.
+Several concepts are required for a proper understanding of this thesis, some of which have not yet been introduced in the state of the art presented in chapter~\ref{cha:State of the art}. This chapter covers collision avoidance and safety-critical control, polynomial and Bernstein trajectory representations, the vehicle model and its low-level controller, Lyapunov stability, Lloyd's algorithm (including its geodesic version on meshes), network topologies and consensus.
 
 \section{Collision avoidance and safety-critical control}
 
@@ -149,14 +149,19 @@ A generic MPC problem can be written as
         & k=0,\ldots,\gls{Horizon}-1.
     \end{aligned}
 \end{equation}
-where $\mathbf{x}_k$ and $\mathbf{u}_k$ are the predicted state and input at step $k$ of a horizon of \gls{Horizon} steps, $\mathcal{X}$ and $\mathcal{U}$ are the admissible state and input sets, and $h(\cdot)\geq0$ collects the safety constraints. For multi-agent trajectory planning, a collision constraint can directly impose a minimum separation between predicted trajectories. As used in this thesis (Equation~\eqref{eq.6:MPC_collision}), the safety envelope is a sphere of radius \gls{safety_radius} around each agent, which gives the constraint
+where $\mathbf{x}_k$ and $\mathbf{u}_k$ are the predicted state and input at step $k$ of a horizon of \gls{Horizon} steps, $\mathcal{X}$ and $\mathcal{U}$ are the admissible state and input sets, and $h(\cdot)\geq0$ collects the safety constraints. For multi-agent trajectory planning, a collision constraint can directly impose a minimum separation between predicted trajectories,
 \begin{equation}
-\|\gls{p_i_pos_h}[k]-\mathbf{p}_{j,H}[k]\|
-\geq \gls{safety_radius},
-\qquad j\neq i,
-\label{eq.3:spherical_envelope}
+\|\gls{chaser_i_pos} [k]-\mathbf{p}_j[k]\|
+\geq \gls{d_min},
 \end{equation}
-where $\gls{p_i_pos_h}[k]$ and $\mathbf{p}_{j,H}[k]$ are the predicted positions of agents $i$ and $j$ at step $k$ of the horizon.
+or, as used in this thesis, an anisotropic safety envelope will later on be introduced in Equation~\eqref{eq.6:MPC_collision} through a constraint of the form
+\begin{equation*}
+\left\|
+\boldsymbol{\Theta}_{ij}^{-1}
+(\gls{chaser_i_pos} [k]-\mathbf{p}_j[k])
+\right\|
+\geq1.
+\end{equation*}
 
 Do note that this formulation differs fundamentally from a \gls{CBF}-\gls{QP}. The \gls{MPC} formulation considers the predicted trajectory over a finite horizon and can simultaneously impose collision, velocity, acceleration, smoothness, and terminal constraints. \gls{CBF}-\gls{QP} methods, in contrast, typically modify a nominal control input through an instantaneous safety constraint derived from the barrier function.
 
@@ -200,7 +205,7 @@ Not used \\
 Thesis MPC &
 Predicted positions + dynamic constraints &
 Finite horizon &
-QP (ADMM with projections) &
+QP &
 Constraint based&
 Ch.~\ref{cha:Generalized Development} \\
 
@@ -254,79 +259,32 @@ The importance of this approach extends beyond minimum-snap optimization itself.
 
 An alternative to the conventional power-basis polynomial representation is to describe the trajectory using Bernstein polynomials. This representation is particularly useful in trajectory optimization because it provides a direct relationship between the polynomial coefficients and the geometric properties of the resulting trajectory. In particular, the convex-hull property of Bernstein polynomials allows bounds on the trajectory to be related to bounds on its control points, while derivatives of the trajectory can be represented using corresponding derivative control points. These properties are advantageous when position, velocity, and acceleration constraints must be enforced within an optimization problem.
 
-A trajectory of degree \gls{bern_degree} can be written in Bernstein form as
+A degree-\(n\) trajectory can be written in Bernstein form as
 \begin{equation}
 \mathbf{p}(\tau)
 =
-\sum_{l=0}^{\gls{bern_degree}} b_{l,\gls{bern_degree}}(\tau)\,\boldsymbol{\zeta}_l,
+\sum_{i=0}^{n} b_{i,n}(\tau)\,\mathbf{c}_i,
 \label{eq.3:bernstein_curve}
 \end{equation}
-where $\boldsymbol{\zeta}_l\in\mathbb{R}^3$, $l=0,\ldots,\gls{bern_degree}$, are the control points (the rows of the control-point matrix \gls{bern_coefs}), $\tau\in[0,1]$ is the normalized time, and
+where $\mathbf{c}_i\in\mathbb{R}^3$, $i=0,\ldots,n$, are the control points (the rows of the control-point matrix \gls{bern_coefs}), $\tau\in[0,1]$ is the normalized time, and
 \begin{equation}
-b_{l,\gls{bern_degree}}(\tau)
+b_{i,n}(\tau)
 =
-\binom{\gls{bern_degree}}{l}
-(1-\tau)^{\gls{bern_degree}-l}\tau^l,
-\qquad l=0,\ldots,\gls{bern_degree}.
+\binom{n}{i}
+(1-\tau)^{n-i}\tau^i,
+\qquad i=0,\ldots,n.
 \end{equation}
 For \(\tau\in[0,1]\), the Bernstein basis functions are non-negative and satisfy
 \begin{equation}
-\sum_{l=0}^{\gls{bern_degree}} b_{l,\gls{bern_degree}}(\tau)=1.
+\sum_{i=0}^{n} b_{i,n}(\tau)=1.
 \end{equation}
 Consequently, the trajectory is contained within the convex hull of its control points.
 
 This convex-hull property provides a convenient mechanism for converting certain trajectory-level geometric requirements into constraints on the polynomial control points. For example, spatial bounds can be imposed by constraining the control points to an appropriate feasible region, providing a sufficient condition for the entire trajectory to remain within that region.
 
-Another useful property is that differentiation preserves the Bernstein representation~\cite{farin2002,farouki1988}. For a trajectory of degree \gls{bern_degree}, the first derivative control points are proportional to the differences between consecutive position control points. Similarly, higher-order derivatives can be represented in terms of higher-order finite differences of the original control points. Thus, velocity and acceleration constraints can be formulated directly in terms of the corresponding derivative control points.
+Another useful property is that differentiation preserves the Bernstein representation~\cite{farin2002,farouki1988}. For a degree-\(n\) trajectory, the first derivative control points are proportional to the differences between consecutive position control points. Similarly, higher-order derivatives can be represented in terms of higher-order finite differences of the original control points. Thus, velocity and acceleration constraints can be formulated directly in terms of the corresponding derivative control points.
 
 These properties are particularly relevant to the trajectory  planning problem considered in this work. Position, velocity, and acceleration limits can be incorporated through constraints on the control points and their derivatives, while the convex-hull structure provides a convenient geometric representation of the resulting feasible trajectory. Moreover, the same representation can be used to formulate collision-avoidance constraints between multiple UAV trajectories, which is why Bernstein parametrizations are common in optimal and multi-vehicle trajectory planning~\cite{cichella2018,kielasjensen2022,luis2020}.
-
-\section{Projections and the alternating direction method of multipliers} \label{sec.3:ADMM}
-
-The trajectory planner of Chapter~\ref{cha:Generalized Development} enforces all of its constraints through Euclidean projections inside an \gls{ADMM} iteration. The two ingredients are summarized here.
-
-\subsection{Euclidean projection}
-
-Given a closed set $\mathcal{C}\subset\mathbb{R}^n$, the Euclidean projection of a point $\mathbf{x}$ onto $\mathcal{C}$ is the closest point of $\mathcal{C}$,
-\begin{equation}
-    \gls{proj}(\mathbf{x}) = \operatorname*{arg\,min}_{\mathbf{y}\in\mathcal{C}} \|\mathbf{y}-\mathbf{x}\|.
-    \label{eq.3:projection}
-\end{equation}
-If $\mathcal{C}$ is convex the minimizer is unique; if it is not, the projection may be set-valued and any minimizer is selected. Many of the sets used in this thesis have closed-form projections. For the ball $\mathcal{C}=\{\mathbf{y}:\|\mathbf{y}\|\le \bar{\kappa}\}$ and for the complement of an open ball, $\mathcal{C}=\{\mathbf{y}:\|\mathbf{y}\|\ge \bar{\kappa}\}$,
-\begin{equation}
-    \gls{proj}(\mathbf{x}) = \min\left(\|\mathbf{x}\|,\bar{\kappa}\right)\frac{\mathbf{x}}{\|\mathbf{x}\|},
-    \qquad
-    \gls{proj}(\mathbf{x}) = \max\left(\|\mathbf{x}\|,\bar{\kappa}\right)\frac{\mathbf{x}}{\|\mathbf{x}\|},
-    \label{eq.3:ball_projections}
-\end{equation}
-respectively. The projection onto a sphere of radius $r$ centered at $\mathbf{p}$, $\Pi^{r,\mathbf{p}}(\cdot)$, used in Chapter~\ref{cha:Centralized Development}, is a further example.
-
-Both expressions in Equation~\eqref{eq.3:ball_projections} keep the direction of $\mathbf{x}$ and only change its magnitude. This is the idea behind the \emph{polar form} of norm constraints used in \cite{10161063}: a vector $\mathbf{y}$ subject to $\|\mathbf{y}\|\le\bar{\kappa}$ (or $\ge\bar{\kappa}$) is written as $\mathbf{y}=\gls{kappa}\,\gls{nu_dir}$, with a magnitude $\gls{kappa}\le\bar{\kappa}$ (or $\ge\bar{\kappa}$) and a unit direction $\|\gls{nu_dir}\|=1$. For a fixed magnitude and direction, the constraint is an affine equality in $\mathbf{y}$, and the optimal magnitude and direction for a given $\mathbf{y}$ are exactly those of its projection.
-
-\subsection{Augmented Lagrangian and ADMM}
-
-Consider the problem
-\begin{equation}
-    \min_{\mathbf{z},\,\mathbf{b}}\ f(\mathbf{z})
-    \quad\text{s.t.}\quad
-    \mathbf{A}\mathbf{z} = \mathbf{b},\quad \mathbf{b}\in\mathcal{C},
-    \label{eq.3:admm_problem}
-\end{equation}
-where $f$ is a quadratic cost, $\mathbf{A}$ a matrix and $\mathcal{C}$ a set that is easy to project onto. The auxiliary variable $\mathbf{b}$ separates the cost from the constraint set. The augmented Lagrangian of Equation~\eqref{eq.3:admm_problem}, with multiplier $\boldsymbol{\lambda}$ and penalty parameter $\rho>0$, is
-\begin{equation}
-    \gls{lagrangian}_\rho(\mathbf{z},\mathbf{b},\boldsymbol{\lambda})
-    =
-    f(\mathbf{z}) + \boldsymbol{\lambda}^{\mathsf T}(\mathbf{A}\mathbf{z}-\mathbf{b}) + \frac{\rho}{2}\|\mathbf{A}\mathbf{z}-\mathbf{b}\|^2 .
-\end{equation}
-\gls{ADMM} minimizes it alternately over $\mathbf{z}$ and $\mathbf{b}$ and then updates the multiplier~\cite{boydDistributedOptimizationStatistical2011}. Completing the square, the iterations can be written in the \emph{scaled form}
-\begin{align}
-    \mathbf{z}^{+} &= \operatorname*{arg\,min}_{\mathbf{z}}\ f(\mathbf{z}) + \frac{\rho}{2}\left\|\mathbf{A}\mathbf{z}-\mathbf{b}+\frac{\boldsymbol{\lambda}}{\rho}\right\|^2, \label{eq.3:admm_z}\\
-    \mathbf{b}^{+} &= \Pi_{\mathcal{C}}\!\left(\mathbf{A}\mathbf{z}^{+}+\frac{\boldsymbol{\lambda}}{\rho}\right), \label{eq.3:admm_b}\\
-    \boldsymbol{\lambda}^{+} &= \boldsymbol{\lambda} + \rho\left(\mathbf{A}\mathbf{z}^{+}-\mathbf{b}^{+}\right), \label{eq.3:admm_lambda}
-\end{align}
-where $(\cdot)^{+}$ denotes the value at the next iteration. For a quadratic $f$, Equation~\eqref{eq.3:admm_z} is a linear system whose matrix depends only on $f$, $\mathbf{A}$ and $\rho$, so it can be factorized once and reused at every iteration. The $\mathbf{b}$-update is a projection, which is where the constraints enter, and the multiplier accumulates the constraint violation $\mathbf{A}\mathbf{z}^{+}-\mathbf{b}^{+}$. The term $\boldsymbol{\lambda}/\rho$ inside the projection is essential: at a fixed point, $\mathbf{A}\mathbf{z}=\mathbf{b}$ and $\boldsymbol{\lambda}$ no longer changes, and if the constraint is inactive, i.e., $\mathbf{A}\mathbf{z}^{+}+\boldsymbol{\lambda}/\rho$ already lies in $\mathcal{C}$, the projection leaves its argument unchanged and Equation~\eqref{eq.3:admm_lambda} returns $\boldsymbol{\lambda}^{+}=\mathbf{0}$. The iterations are typically stopped when the primal residual $\|\mathbf{A}\mathbf{z}^{+}-\mathbf{b}^{+}\|$ and the dual residual $\rho\|\mathbf{A}^{\mathsf T}(\mathbf{b}^{+}-\mathbf{b})\|$ fall below a tolerance, or after a maximum number of iterations.
-
-For convex $f$ and $\mathcal{C}$, \gls{ADMM} converges to a solution under mild conditions~\cite{boydDistributedOptimizationStatistical2011}. When $\mathcal{C}$ is not convex, as for collision-avoidance constraints, the iterations are a heuristic without a general convergence guarantee, but they are widely used in trajectory planning because every step stays cheap~\cite{10161063}.
 
 \section{Vehicle model and nonlinear control}
 \label{sec.3:Vehicle model and noninear control}
@@ -583,22 +541,13 @@ If the communication graph is connected, all states converge to a consensus valu
 For connected undirected graph and equal/unweighted or symmetric weights the consensus value corresponds to the average of the initial states.
 The convergence rate is influenced by the second smallest eigenvalue of the Laplacian, known as the \textit{algebraic connectivity}. An example of a consensus algorithm can be seen in \cite{Jin2018}, where a consensus algorithm is used in order for given a circular topology all agents obtain the same center around which to form a circle. 
 
-In a digital implementation with sampling period \gls{time_step}, the protocol is discretized with the forward Euler method,
-\begin{equation}
-    \mathbf{x}[k+1] = \left(\mathbf{I}_{\gls{n_D}} - \gls{time_step}\,\gls{laplacian_matrix}\right)\mathbf{x}[k],
-    \qquad
-    x_i[k+1] = x_i[k] - \gls{time_step}\sum_{j\in\gls{node_neighbour_set}\cup\{i\}} L_{ij}\,x_j[k],
-    \label{eq.3:discrete_consensus}
-\end{equation}
-where $L_{ij}$ are the entries of \gls{laplacian_matrix} and \gls{node_neighbour_set} is the set of neighbors of agent $i$. Since $L_{ij}=0$ whenever $j\notin\gls{node_neighbour_set}\cup\{i\}$, each agent only needs the states of its neighbors. For a connected undirected graph, the iteration converges to the average of the initial states provided that $\gls{time_step}<2/\lambda_{\max}(\gls{laplacian_matrix})$, where $\lambda_{\max}(\cdot)$ denotes the largest eigenvalue \cite{olfati-saberConsensusCooperationNetworked2007}.
-
 In the proposed implementation, the desired consensus quantity is time-varying. To reduce sensitivity to measurement variations, an \gls{EMA} is applied. The \gls{EMA} is a widely used method in finances \cite{88532096-312a-3df5-a4f1-b38133fb2ba4} that incorporates both past estimates and new observations. It computes a weighted sum between the previous estimate and the new measurement
 
 \begin{equation}
     \gls{x_EMA}[k] = (1 - \gls{alpha_EMA})\, \gls{x_EMA}[k-1] + \gls{alpha_EMA}\, \gls{y_EMA}[k]
     \label{eq:exponential moving avereaga}
 \end{equation}
-where $\gls{alpha_EMA} \in (0,1]$ is the smoothing factor that determines the relative importance of the new measurement compared to the previous estimate, $\gls{y_EMA}[k]$ is the new measurement and $\gls{x_EMA}[k-1]$ is the previous estimate. This will prove useful in order to have an updating average between agents on the consensus of the target location: each agent first filters its own measurements with Equation~\eqref{eq:exponential moving avereaga} and then performs one consensus step, Equation~\eqref{eq.3:discrete_consensus}, with the filtered estimates of its neighbors (Section~\ref{sec.6:estimation}).
+where $\gls{alpha_EMA} \in (0,1]$ is the smoothing factor that determines the relative importance of the new measurement compared to the previous estimate, $\gls{y_EMA}[k]$ is the new measurement and $\gls{x_EMA}[k-1]$ is the previous estimate. This will prove useful in order to have an updating average between agents on the consensus of the target location.
 
 \section{Centralized and decentralized systems} \label{sec.2:Centralized and decentralized systems}
 
