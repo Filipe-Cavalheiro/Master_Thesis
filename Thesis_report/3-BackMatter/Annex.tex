@@ -385,7 +385,7 @@ This quantity is used as a minimum safety distance.
 
 At each simulation step \gls{time_step}, the Cartesian position $\gls{chaser_i_pos} \in \mathbb{R}^3$ of each drone is projected onto the spherical manifold as
 \begin{equation}
-  \gls{q_i} = \Pi^{1,\gls{target_pos}}(\gls{chaser_i_pos})
+  \gls{q_i} = \Pi^{1,\mathbf{0}}(\gls{chaser_i_pos} - \gls{target_pos})
   \label{eq.4:project_to_sphere}
 \end{equation}
 ensuring that all agents evolve on the surface of the sphere. For each drone $i$, a neighborhood set is defined as

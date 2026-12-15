@@ -86,12 +86,12 @@ Since spherical projections are used repeatedly throughout the analysis, the ope
 \qquad \mathbf{x} \neq \mathbf{p},
 \label{eq.4:sphere_projections}
 \end{equation}
-The points $\gls{q_i}, \gls{q_i_desired} \in \Gamma^2$ are defined as 
+The points $\gls{q_i}, \gls{q_i_desired} \in \mathbb{S}^2$ are defined as 
 \begin{equation}
-    \gls{q_i} = \Pi^{1,\gls{target_pos}}(\gls{chaser_i_pos}) \;,\quad \gls{q_i_desired} = \Pi^{1,\gls{target_pos}}(\gls{p_i_desired})
+    \gls{q_i} = \Pi^{1,\mathbf{0}}(\gls{chaser_i_pos} - \gls{target_pos}) \;,\quad \gls{q_i_desired} = \Pi^{1,\mathbf{0}}(\gls{p_i_desired} - \gls{target_pos})
     \label{eq.4:projections_q_and_p}
 \end{equation}
-and they are the projection of the drone $i$ and desired final position to the current sphere of radius 1 located around the target \gls{target_pos}.
+and they are the projection of the drone $i$ and desired final position, relative to the target \gls{target_pos}, to the unit sphere.
 
 Desired waypoints on the sphere are generated using the Fibonacci lattice, defining $\gls{p_desired}$. The Mellinger controller follows the reference $\gls{q}$ created by the path planner. Collision avoidance during motion is handled by an \gls{APF}, which helps with safe separation between agents. Additionally, an \gls{EMA} combined with a consensus algorithm estimate the position of the target.
 
@@ -198,9 +198,9 @@ The controller in question is defined by
 \end{equation}
 where \gls{e_q_i} is given be Equation~\eqref{eq.4:new_err_ref_dynamic} and the static gain $\gls{k_geo} > 0$.
 
-After the update of the reference \gls{q} is done via the geometric controller the desired position reference $\mathbf{p}_i^{\mathrm{ref}}$ for the nonlinear controller is then obtained by projecting \gls{q_i} back to $\Gamma^2$ as
+After the update of the reference \gls{q} is done via the geometric controller the desired position reference $\mathbf{p}_i^{\mathrm{ref}}$ for the nonlinear controller is then obtained by scaling \gls{q_i} to the radius $r_i$ and translating it back to the target, i.e., onto $\Gamma^2(r_i,\gls{target_pos})$, as
 \begin{equation*}
-    \mathbf{p}_i^{\mathrm{ref}} = \Pi^{r_i,\gls{target_pos}}(\gls{target_pos} + \gls{q_i}) = \gls{target_pos} + r_i\,\gls{q_i}.
+    \mathbf{p}_i^{\mathrm{ref}} = \gls{target_pos} + r_i\,\gls{q_i}.
 \end{equation*}
 
 The control law above generates reference commands for the drone's low-level (inner-loop) controller only, the outer-loop stability result in Theorem~\ref{Theorem.4:geometric_control_almost_globally_asymptotically_stable} therefore relies on the standard time-scale separation assumption, i.e., that the inner-loop attitude and velocity tracking dynamics converge sufficiently fast relative to the outer geometric guidance loop that tracking error can be neglected in the outer-loop analysis.
@@ -435,12 +435,9 @@ Although the introduction of the radii controller improves tracking of the Lyapu
 
 The \gls{APF} is applied at the reference level rather than directly at the actuation level. This design choice increases modularity and preserves the structure of the low-level controller, keeping it decoupled from higher-level coordination strategies. 
 
-The safeguard operates directly on the spherical manifold $\Gamma^2$ and modifies only the reference position $\gls{q_i}$. At each control step, the current \gls{UAV} positions are projected onto the sphere of radius \gls{r_desired} centered at the target:
-\begin{equation}
-    \gls{q_i}^{\gls{r_desired}} = \Pi^{\gls{r_desired},\gls{target_pos}}(\gls{chaser_i_pos}).
-\end{equation}
+The safeguard operates directly on the two-sphere $\mathbb{S}^2$ and modifies only the reference direction $\gls{q_i}$. At each control step, the reference directions \gls{q_i} of all \gls{UAV}s, relative to the target and computed by the geometric controller, are used.
 
-Pairwise geodesic distances on $\Gamma^2$ are then computed. Let \gls{d_ij_geo} denote the spherical geodesic distance between UAVs $i$ and $j$. A minimum safe separation $\gls{min_dist} > 0$ is defined, chosen here as half of the average geodesic distance between the desired Fibonacci configuration points \gls{p_desired}. For each neighboring \gls{UAV} satisfying $\gls{d_ij_geo} < \gls{min_dist}$, a repulsive tangential displacement is generated. The outward normal direction at \gls{q_i} is given by $\mathbf{n}_i = \frac{\gls{q_i}^{\gls{r_desired}} - \gls{target_pos}}{\|\gls{q_i}^{\gls{r_desired}} - \gls{target_pos}\|}$ being the relative displacement vector given by $\boldsymbol{\Delta}_{ij} = \gls{q_i}^{\gls{r_desired}} - \mathbf{q}_j^{\gls{r_desired}}$ is decomposed into radial and tangential components. Only the tangential component
+Pairwise geodesic distances on $\mathbb{S}^2$ are then computed. Let \gls{d_ij_geo} denote the spherical geodesic distance between UAVs $i$ and $j$. A minimum safe separation $\gls{min_dist} > 0$ is defined, chosen here as half of the average geodesic distance between the desired Fibonacci configuration directions \gls{q_desired}. For each neighboring \gls{UAV} satisfying $\gls{d_ij_geo} < \gls{min_dist}$, a repulsive tangential displacement is generated. The outward normal direction at \gls{q_i} is given by $\mathbf{n}_i = \gls{q_i}$ being the relative displacement vector given by $\boldsymbol{\Delta}_{ij} = \gls{q_i} - \mathbf{q}_j$ is decomposed into radial and tangential components. Only the tangential component
 \begin{equation}
     \boldsymbol{\Delta}_{ij}^t
     =
@@ -462,13 +459,13 @@ if $\gls{d_ij_geo} < \gls{min_dist}$ and zero otherwise. The total artificial po
 To prevent excessive deviation from the nominal reference, the resulting displacement is saturated to a bounded magnitude (at most \gls{min_dist}), and the corrected reference is re-projected onto the sphere:
 \begin{equation}
     \gls{tilde_q_i} =
-    \Pi^{\gls{r_i},\gls{target_pos}}
+    \Pi^{1,\mathbf{0}}
     \left(
-        \gls{q_i}^{\gls{r_desired}} + \mathbf{f}
+        \gls{q_i} + \mathbf{f}
     \right).
     \label{eq:apf_result}
 \end{equation}
-The safeguard therefore produces a modified reference direction $\gls{tilde_q_i}$ that maintains spherical consistency while enforcing minimum separation during transients.
+The safeguard therefore produces a modified reference direction $\gls{tilde_q_i}$, used in place of \gls{q_i} in the position reference $\mathbf{p}_i^{\mathrm{ref}}$, that maintains spherical consistency while enforcing minimum separation during transients.
 
 \paragraph*{Stability Discussion}
 

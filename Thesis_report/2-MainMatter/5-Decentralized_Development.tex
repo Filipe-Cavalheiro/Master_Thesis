@@ -82,7 +82,7 @@ The centroid of the Voronoi region, $\gls{voronoi_centroid}$, is then approximat
 an area-weighted sum of the centroids of these constituent spherical
 triangles, each re-normalized onto the sphere:
 \begin{equation}
-\gls{voronoi_centroid} \;\approx\; \Pi^{1,\gls{target_pos}} \left( 
+\gls{voronoi_centroid} \;\approx\; \Pi^{1,\mathbf{0}} \left( 
     \sum_{j=2}^{\gls{num_voronoi_vertices}-1}
     A \big(\mathbf{v}_1, \mathbf{v}_j, \mathbf{v}_{j+1}\big)\,
     \frac{\mathbf{v}_1 + \mathbf{v}_j + \mathbf{v}_{j+1}}{\left\| \mathbf{v}_1 + \mathbf{v}_j + \mathbf{v}_{j+1} \right\|}
