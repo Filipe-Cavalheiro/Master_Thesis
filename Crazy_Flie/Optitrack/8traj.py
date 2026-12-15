@@ -18,6 +18,7 @@ from natnet import DataDescriptions, DataFrame, NatNetClient
 import ctrl_c   # 1st Ctrl+C: return home + land, 2nd: motors off
 
 from camera_logger import CameraLogger
+from realsense_recorder import start_realsense
 
 # ============================================================
 # CONFIGURATION
@@ -60,6 +61,20 @@ RIGID_BODY_ID = 1
 # Rigid-body ID in Motive of the filming camera (phone), logged to
 # <log>_camera.csv for the video overlay; None = not logged.
 CAMERA_RIGID_BODY_ID = 0
+
+# ------------------------------------------------------------
+# Intel RealSense video (realsense_recorder.py)
+# ------------------------------------------------------------
+
+# Record the RealSense camera to <log>_realsense_color.mp4 (+ depth / bag)
+# from before take off until after landing. A missing camera only prints a
+# warning: the flight goes on.
+REALSENSE_VIDEO = True
+REALSENSE_WIDTH = 640
+REALSENSE_HEIGHT = 480
+REALSENSE_FPS = 30
+REALSENSE_DEPTH = True     # also <log>_realsense_depth.mp4 (colorized depth)
+REALSENSE_BAG = False      # also the raw streams, <log>_realsense.db3 (large)
 
 # ------------------------------------------------------------
 # Logs
@@ -812,6 +827,11 @@ def main():
         client.on_data_frame_received_event.handlers.append(cam_log.on_frame)
         atexit.register(cam_log.close)
 
+    # RealSense video, in its own thread, from now on (pre-flight included)
+    rs_rec = start_realsense(trajectory_logger.output_path, REALSENSE_VIDEO,
+                             width=REALSENSE_WIDTH, height=REALSENSE_HEIGHT, fps=REALSENSE_FPS,
+                             depth=REALSENSE_DEPTH, bag=REALSENSE_BAG)
+
     scf = None
     # --------------------------------------------------------
     # Start NatNet
@@ -948,6 +968,8 @@ def main():
 
                 time.sleep(0.2)
 
+                rs_rec.wait_ready()    # video rolling before arming (warning only if not)
+
                 # ------------------------------------------------
                 # Arm
                 # ------------------------------------------------
@@ -966,6 +988,7 @@ def main():
                 trajectory_logger.start(scf.cf)
                 if cam_log is not None:
                     cam_log.mark_flight_start(trajectory_logger.start_time)
+                rs_rec.mark_flight_start(trajectory_logger.start_time)
 
                 # ------------------------------------------------
                 # Main 
@@ -984,6 +1007,7 @@ def main():
                 stop_flight(scf)
                 ctrl_c.landed()
                 time.sleep(2)
+                rs_rec.stop()
 
                 # ------------------------------------------------
                 # Stop external position thread

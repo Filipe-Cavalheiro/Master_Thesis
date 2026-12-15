@@ -16,6 +16,16 @@ CAMERA_RIGID_BODY_ID = 0
 MOTIVE_IP = "192.168.50.210"
 LOCAL_IP = "192.168.50.195"
 
+# Intel RealSense video (realsense_recorder.py): <log>_realsense_color.mp4 (+ depth / bag)
+# from before take off until after landing. Camera not connected: warning only, the
+# flight goes on as normal.
+REALSENSE_VIDEO = True
+REALSENSE_WIDTH = 640
+REALSENSE_HEIGHT = 480
+REALSENSE_FPS = 30
+REALSENSE_DEPTH = True     # also <log>_realsense_depth.mp4 (colorized depth)
+REALSENSE_BAG = False      # also the raw streams, <log>_realsense.db3 (large)
+
 # Arena (OptiTrack frame, z up, origin at the centre of the floor): the room
 # is 6 x 6 x 3 m, the drones only use the central 5 x 5 x 2.5 m. A drone
 # measured outside it aborts the flight.

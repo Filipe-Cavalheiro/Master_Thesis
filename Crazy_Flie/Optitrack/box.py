@@ -12,6 +12,7 @@ from cflib.positioning.motion_commander import MotionCommander
 from natnet import DataDescriptions, DataFrame, NatNetClient
 
 import ctrl_c   # 1st Ctrl+C: return home + land, 2nd: motors off
+from realsense_recorder import start_realsense, video_log_path
 
 # ============================================================
 # CONFIGURATION
@@ -37,6 +38,16 @@ BOX_LIMIT = 1.0
 
 MOTIVE_IP = "192.168.50.210"
 LOCAL_IP = "192.168.50.195"
+
+# Intel RealSense video (realsense_recorder.py): <log>_realsense_color.mp4 (+ depth / bag)
+# from before take off until after landing. Camera not connected: warning only, the
+# flight goes on as normal.
+REALSENSE_VIDEO = True
+REALSENSE_WIDTH = 640
+REALSENSE_HEIGHT = 480
+REALSENSE_FPS = 30
+REALSENSE_DEPTH = True     # also <log>_realsense_depth.mp4 (colorized depth)
+REALSENSE_BAG = False      # also the raw streams, <log>_realsense.db3 (large)
 
 # Rigid body ID assigned to the Crazyflie in Motive.
 RIGID_BODY_ID = 1
@@ -638,6 +649,11 @@ def main():
     # Start NatNet
     # --------------------------------------------------------
 
+    # RealSense video, in its own thread, from now on (pre-flight included)
+    rs_rec = start_realsense(video_log_path(__file__), REALSENSE_VIDEO,
+                             width=REALSENSE_WIDTH, height=REALSENSE_HEIGHT, fps=REALSENSE_FPS,
+                             depth=REALSENSE_DEPTH, bag=REALSENSE_BAG)
+
     with client:
 
         print("Starting NatNet...")
@@ -757,7 +773,9 @@ def main():
                 # ------------------------------------------------
                 # Arm
                 # ------------------------------------------------
+                rs_rec.wait_ready()    # video rolling before arming (warning only if not)
                 ctrl_c.flying([scf.cf])
+                rs_rec.mark_flight_start(time.monotonic())   # video time origin = arming
                 scf.cf.supervisor.send_arming_request(
                     True
                 )
@@ -777,6 +795,7 @@ def main():
                 time.sleep(2)
                 stop_flight(scf)
                 ctrl_c.landed()
+                rs_rec.stop()
                 time.sleep(2)
 
                 # ------------------------------------------------

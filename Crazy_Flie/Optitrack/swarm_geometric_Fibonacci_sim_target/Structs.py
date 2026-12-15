@@ -22,6 +22,16 @@ CAMERA_RIGID_BODY_ID = 0
 MOTIVE_IP = "192.168.50.210"
 LOCAL_IP = "192.168.50.195"
 
+# Intel RealSense video (realsense_recorder.py): <log>_realsense_color.mp4 (+ depth / bag)
+# from before take off until after landing. Camera not connected: warning only, the
+# flight goes on as normal.
+REALSENSE_VIDEO = True
+REALSENSE_WIDTH = 640
+REALSENSE_HEIGHT = 480
+REALSENSE_FPS = 30
+REALSENSE_DEPTH = True     # also <log>_realsense_depth.mp4 (colorized depth)
+REALSENSE_BAG = False      # also the raw streams, <log>_realsense.db3 (large)
+
 MAX_HEIGHT = 2.5          # abort if OptiTrack z exceeds this (m)
 DEFAULT_SPEED = 0.8       # max target speed (m/s)
 

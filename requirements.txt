@@ -16,4 +16,5 @@ scikit-learn==1.9.0
 opencv-python==5.0.0.93     # video overlay
 cflib==0.1.32               # Crazyflie radio (Crazy_Flie/)
 natnet==0.3.0               # OptiTrack / Motive (Crazy_Flie/, video_overlay recording scripts)
+pyrealsense2==2.59.2.11152      # Intel RealSense video during flights (Crazy_Flie/Optitrack/realsense_recorder.py)
 

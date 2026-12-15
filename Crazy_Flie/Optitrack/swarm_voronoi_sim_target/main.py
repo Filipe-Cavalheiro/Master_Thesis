@@ -29,6 +29,7 @@ from natnet_funcs import *
 from formation import Formation
 from trajectory_logger import TrajectoryLogger
 import ctrl_c
+from realsense_recorder import start_realsense
 
 def main():
     subprocess.run("clear")
@@ -76,6 +77,11 @@ def main():
                               sample_period=0.02,
                               target_fn=formation.get_target)
 
+    # RealSense video, in its own thread, from now on (pre-flight included)
+    rs_rec = start_realsense(logger.output_path, REALSENSE_VIDEO,
+                             width=REALSENSE_WIDTH, height=REALSENSE_HEIGHT, fps=REALSENSE_FPS,
+                             depth=REALSENSE_DEPTH, bag=REALSENSE_BAG)
+
     with client:
         client.request_modeldef()
         client.run_async()
@@ -112,6 +118,7 @@ def main():
                 swarm.parallel_safe(check_battery)
 
                 print("Lights On")
+                rs_rec.wait_ready()    # video rolling before arming (warning only if not)
                 ctrl_c.flying([scf.cf for scf in swarm._cfs.values()])
                 swarm.parallel_safe(arm)
                 armed = True
@@ -121,6 +128,7 @@ def main():
 
                 swarm.parallel_safe(logger.start_logging)
                 logger.begin()
+                rs_rec.mark_flight_start(logger.start_time)
                 logger.mark_state("Take off")
 
                 swarm.parallel_safe(take_off,
@@ -186,6 +194,7 @@ def main():
 
                         swarm.parallel_safe(stop_flight)
                         ctrl_c.landed()
+                        rs_rec.stop()
                         time.sleep(1.0)
 
                 stop_event.set()

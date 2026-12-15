@@ -47,6 +47,7 @@ from formation import Formation, target_reference
 from mpc import SwarmMPC
 from trajectory_logger import TrajectoryLogger
 import ctrl_c
+from realsense_recorder import start_realsense
 import atexit
 from camera_logger import CameraLogger
 
@@ -114,6 +115,11 @@ def main():
         client.on_data_frame_received_event.handlers.append(cam_log.on_frame)
         atexit.register(cam_log.close)
 
+    # RealSense video, in its own thread, from now on (pre-flight included)
+    rs_rec = start_realsense(logger.output_path, REALSENSE_VIDEO,
+                             width=REALSENSE_WIDTH, height=REALSENSE_HEIGHT, fps=REALSENSE_FPS,
+                             depth=REALSENSE_DEPTH, bag=REALSENSE_BAG)
+
     with client:
         client.request_modeldef()
         client.run_async()
@@ -169,6 +175,7 @@ def main():
                 print(f"Flight setup saved to: {meta_path}")
 
                 print("Lights On")
+                rs_rec.wait_ready()    # video rolling before arming (warning only if not)
                 ctrl_c.flying([scf.cf for scf in swarm._cfs.values()])
                 swarm.parallel_safe(arm)
                 armed = True
@@ -178,6 +185,7 @@ def main():
 
                 swarm.parallel_safe(logger.start_logging)
                 logger.begin()
+                rs_rec.mark_flight_start(logger.start_time)
                 if cam_log is not None:
                     cam_log.mark_flight_start(logger.start_time)
                 logger.mark_state("Take off")
@@ -253,6 +261,7 @@ def main():
 
                         swarm.parallel_safe(stop_flight)
                         ctrl_c.landed()
+                        rs_rec.stop()
                         time.sleep(1.0)
 
                 stop_event.set()
