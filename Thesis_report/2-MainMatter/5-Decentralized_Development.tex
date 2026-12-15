@@ -148,7 +148,7 @@ and the normal vector to the plane containing both sites is
 \frac{S(\gls{ith_voronoi_site}) \mathbf{s}_j}
 {\|S(\gls{ith_voronoi_site}) \mathbf{s}_j\|}.
 \end{equation}
-amd the normal direction to the bisector at $\mathbf{m}_{ij}$ is then given by
+and the normal direction to the bisector at $\mathbf{m}_{ij}$ is then given by
 \begin{equation}
 \mathbf{t}_{ij} =
 \frac{S(\mathbf{n}_{ij}) \mathbf{m}_{ij}}
@@ -178,7 +178,7 @@ For the decentralized implementation, however, the agent does not have access to
 \Omega
 \bigcap_{j \in \gls{node_neighbour_set}}
 \left\{
-x\in\mathbb{R}^3
+\mathbf{x}\in\mathbb{R}^3
 \mid
 (\mathbf{x}-\mathbf{m}_{ij})\cdot \mathbf{t}_{ij} < 0
 \right\}.
@@ -191,12 +191,12 @@ The centroid of the region \gls{ith_voronoi_centroid} is computed numerically by
     \gls{ith_voronoi_centroid}
     \approx
     \frac{
-    \sum_j A_j c_{\Delta,j}
+    \sum_j A_j \mathbf{c}_{\Delta,j}
     }{
     \sum_j A_j
     },
 \end{equation}
-where $A_j$ and $c_{\Delta,j}$ denote the area and centroid of the $j$-th triangular surface element, respectively. The resulting centroid is subsequently projected onto the unit sphere.
+where $A_j$ and $\mathbf{c}_{\Delta,j}$ denote the area and centroid of the $j$-th triangular surface element, respectively. The resulting centroid is subsequently projected onto the unit sphere.
 
 The half-plane implementation avoids the specific convex-hull ambiguity described previously and provides a more direct construction of the spherical Voronoi boundaries. Its principal computational limitation is the increased cost associated with evaluating multiple pairwise constraints and performing the numerical surface integration. When all pairwise constraints are considered, this procedure scales quadratically with the number of sites. In the decentralized implementation, the computational cost can instead depend on the number of neighbors available to each agent, although the resulting Voronoi region is then determined by the local interaction topology.
 
@@ -335,7 +335,7 @@ The same four scenarios are presented in the same order but this time using the 
     \label{fig.5:multiple_results_joined_12_agents_static_half_plane}
 \end{figure}
 
-Figure~\ref{fig.5:multiple_results_joined_12_agents_static_half_plane} shows the static target without formation variation. All agents reach the desired radius $\gls{r_desired} = 2$~m in approximately 12 seconds, less than half the time required by the convex-hull implementation, and remain on the sphere afterwards. The inter-agent distance settles with a minimum of approximately \SI{2}{\meter}, a mean of about \SI{2.9}{\meter} and a maximum of about \SI{4}{\meter}, which corresponds to the sphere diameter: a pair of agents ends up on opposite sides of the target. The separation metrics of $\mathbf{q}^\star$ show an almost perfectly uniform distribution. After the first second $d_{NN}$ is approximately 2.1~m for every agent, the ratio $d_{NN,min}/d_{NN,mean}$ is close to 1 and $CV(d_{NN})$ is close to zero. This value agrees with the edge length of a regular icosahedron inscribed in a sphere of radius 2~m ($\approx 2.10$~m), the optimal arrangement of 12 points, so the local Lloyd iteration converges to it. The tracking error peaks at about 1~m at the start, for the agent that begins farthest from the target, and decays to roughly 0.03~m within 10 seconds.
+Figure~\ref{fig.5:multiple_results_joined_12_agents_static_half_plane} shows the static target without formation variation. All agents reach the desired radius $\gls{r_desired} = 2$~m in approximately 12 seconds, less than half the time required by the convex-hull implementation, and remain on the sphere afterwards. The inter-agent distance settles with a minimum of approximately \SI{2}{\meter}, a mean of about \SI{2.9}{\meter} and a maximum of about \SI{4}{\meter}, which corresponds to the sphere diameter: a pair of agents ends up on opposite sides of the target. The separation metrics of $\mathbf{q}^\star$ show an almost perfectly uniform distribution. After the first second $d_{NN}$ is approximately 2.1~m for every agent, the ratio $d_{NN,min}/d_{NN,mean}$ between the minimum and the mean nearest-neighbor distance is close to 1 and the coefficient of variation $CV(d_{NN})$ of the nearest-neighbor distance is close to zero. This value agrees with the edge length of a regular icosahedron inscribed in a sphere of radius 2~m ($\approx 2.10$~m), the optimal arrangement of 12 points, so the local Lloyd iteration converges to it. The tracking error peaks at about 1~m at the start, for the agent that begins farthest from the target, and decays to roughly 0.03~m within 10 seconds.
 
 \begin{figure}[htbp]
     \centering

@@ -169,6 +169,7 @@ z_t
 \end{bmatrix},
 \qquad \gls{interpolation}>1.
 $$
+where $x_t$, $y_t$ and $z_t$ are the coordinates of the target position \gls{target_pos}.
 
 Finally, the interpolated vertices are translated from the mesh frame to the world frame according to
 
@@ -316,7 +317,7 @@ where
 \end{equation}
 Consequently, the sampled position trajectory can be computed as
 \begin{equation}
-    \gls{P} = W_0 \gls{bern_coefs},
+    \gls{P} = \gls{W_0} \gls{bern_coefs},
     \qquad
     \gls{P}\in\mathbb{R}^{\gls{Horizon}\times3}.
     \label{eq.6:sampled_position_trajectory}
@@ -388,9 +389,9 @@ being $T$ the time scaling that will be introduced next.
 
 The sampled first- and second-order derivatives are therefore obtained directly from the control-point matrix:
 \begin{align}
-    P^{(1)} &= \gls{W_1} \gls{bern_coefs},
+    \mathbf{P}^{(1)} &= \gls{W_1} \gls{bern_coefs},
     \label{eq.6:sampled_first_derivative}\\
-    P^{(2)} &= \gls{W_2} \gls{bern_coefs}.
+    \mathbf{P}^{(2)} &= \gls{W_2} \gls{bern_coefs}.
     \label{eq.6:sampled_second_derivative}
 \end{align}
 
@@ -425,17 +426,17 @@ The norm constraints are nonlinear because they involve the magnitude of a vecto
 
 Consider a general vector
 \begin{equation}
-\mathbf{y} = \mathbf{M}(v-v_0),
+\mathbf{y} = \mathbf{M}(\mathbf{v}-\mathbf{v}_0),
 \end{equation}
-where $\mathbf{M}$ is a diagonal scaling matrix, $v_0$ is the centre of the constraint, and $\mathbf{y}\in\mathbb{R}^3$. The vector can be represented in spherical coordinates as
+where $\mathbf{v}\in\mathbb{R}^3$ is the constrained vector, $\mathbf{M}$ is a diagonal scaling matrix, $\mathbf{v}_0$ is the centre of the constraint, and $\mathbf{y}\in\mathbb{R}^3$. The vector can be represented in spherical coordinates as
 
 \begin{equation}
- \mathbf{y}=\gls{r_d}\,\omega(\alpha,\beta),
+ \mathbf{y}=\gls{r_d}\,\boldsymbol{\omega}(\alpha,\beta),
 \end{equation}
-where $\gls{r_d}=\|\mathbf{y}\|$ is its magnitude and
+where $\gls{r_d}=\|\mathbf{y}\|$ is its magnitude, $\alpha$ and $\beta$ are its azimuth and polar angles, and
 
 \begin{equation}
-\omega(\alpha,\beta)
+\boldsymbol{\omega}(\alpha,\beta)
 =
 \begin{bmatrix}
 \cos\alpha\sin\beta\\
@@ -447,17 +448,17 @@ is a unit vector describing its direction.
 
 Applying this same transformation into polar coordinates for the restrictions of inequality of the type in Equation~\eqref{eq.6:general_min_restrictions} into the polar form in Equation~\eqref{eq.6:polar_form_of_general_min_restriction}.
 \begin{equation}
-\|\mathbf{M}(v-v_0)\|^2\leq\eta^2
+\|\mathbf{M}(\mathbf{v}-\mathbf{v}_0)\|^2\leq\eta^2
 \label{eq.6:general_min_restrictions}
 \end{equation}
 \begin{equation}
-\mathbf{M}(v-v_0)
+\mathbf{M}(\mathbf{v}-\mathbf{v}_0)
 -
 \gls{r_d}\boldsymbol{\omega}(\alpha,\beta) = 0,
 \gls{r_d}\leq\eta.
 \label{eq.6:polar_form_of_general_min_restriction}
 \end{equation}
-The angles $\alpha$ and $\beta$ used for the velocity and acceleration constraints are fixed during each MPC optimization. In contrast, for collision avoidance, these angles are recomputed for each obstacle and prediction-horizon sample from the relative position between the chaser and the predicted obstacle trajectory. The resulting direction vector obtained from $\omega(\cdot)$ is then held constant during the subsequent trajectory optimization. The equality constraint is consequently affine in the trajectory variables and the scalar magnitude \gls{r_d}.
+where $\eta$ is the maximum admissible magnitude. The angles $\alpha$ and $\beta$ used for the velocity and acceleration constraints are fixed during each MPC optimization. In contrast, for collision avoidance, these angles are recomputed for each obstacle and prediction-horizon sample from the relative position between the chaser and the predicted obstacle trajectory. The resulting direction vector obtained from $\boldsymbol{\omega}(\cdot)$ is then held constant during the subsequent trajectory optimization. The equality constraint is consequently affine in the trajectory variables and the scalar magnitude \gls{r_d}.
 This transformation is therefore suitable for embedding the resulting
 problem within a \gls{QP} framework.
 
@@ -475,10 +476,10 @@ velocity itself. The corresponding constraint set is given by Equation~\eqref{eq
         \right\}, \\
         \mathbf f_{i,v}[k]
         =&
-        \dot{\mathbf p}_i[k]
+        \gls{p_i_vel_h}[k]
         -
         r_{i,v}[k]
-        \omega
+        \boldsymbol{\omega}
         \left(
         \alpha_{i,v}[k],\beta_{i,v}[k]
         \right).
@@ -500,10 +501,10 @@ In a similar manner the acceleration constraint is given by Equation~\eqref{eq.6
     \right\}, \\
     \mathbf f_{i,a}[k]
     =&
-    \ddot{\mathbf p}_i[k]
+    \gls{p_i_acc_h}[k]
     -
     r_{i,a}[k]
-    \omega
+    \boldsymbol{\omega}
     \left(
     \alpha_{i,a}[k],\beta_{i,a}[k]
     \right).
@@ -566,21 +567,21 @@ The condition $r_{ij,c}[k] \geq 1$ corresponds exactly to the boundary of the el
 Once the Bernstein representation and the polar parametrization are in place, the MPC problem can be written in the generic quadratic-programming form
 \begin{equation}
     \begin{aligned}
-        \min_{\zeta_{i,1}} \quad&
-        \frac12\zeta_{i,1}^{\mathsf T}
+        \min_{\boldsymbol{\zeta}_{i,1}} \quad&
+        \frac12\boldsymbol{\zeta}_{i,1}^{\mathsf T}
         \mathbf{Q}
-        \zeta_{i,1}
+        \boldsymbol{\zeta}_{i,1}
         +
-        \mathbf{q}^{\mathsf T}\zeta_{i,1}
+        \mathbf{q}^{\mathsf T}\boldsymbol{\zeta}_{i,1}
         \\
         \text{s.t.}\quad& 
-        \gls{A_eq} \zeta_{i,1} = \gls{B_eq},\\
-        &\gls{A_obs}\zeta_{i,1}=\gls{B_obs}(\zeta_{i,2},\zeta_{i,3}),\\
-        &\mathbf{G}\zeta_{i,1} \le \gls{h_ineq},
+        \gls{A_eq} \boldsymbol{\zeta}_{i,1} = \gls{B_eq},\\
+        &\gls{A_obs}\boldsymbol{\zeta}_{i,1}=\gls{B_obs}(\boldsymbol{\zeta}_{i,2},\boldsymbol{\zeta}_{i,3}),\\
+        &\mathbf{G}\boldsymbol{\zeta}_{i,1} \le \gls{h_ineq},
     \end{aligned}
 \label{eq.6:reformulated_optimization_MPC}
 \end{equation}
-where $\zeta_{i,1}$ collects the Bernstein control-point variables, $\zeta_{i,2}$ the polar-angle variables, and $\zeta_{i,3}$ the auxiliary magnitude variables. For fixed polar angles and magnitudes, both equality constraints are affine in $\zeta_{i,1}$. The problem therefore has a quadratic objective and linear equality constraints, and can be solved as a \gls{QP}.
+where $\boldsymbol{\zeta}_{i,1}$ collects the Bernstein control-point variables, $\boldsymbol{\zeta}_{i,2}$ the polar-angle variables, and $\boldsymbol{\zeta}_{i,3}$ the auxiliary magnitude variables. For fixed polar angles and magnitudes, both equality constraints are affine in $\boldsymbol{\zeta}_{i,1}$. The problem therefore has a quadratic objective and linear equality constraints, and can be solved as a \gls{QP}.
 
 \paragraph{Polar variables.}
 The collision avoidance constraint requires the relative position between two agents in spherical coordinates. Let
@@ -595,7 +596,7 @@ x_{ij} & y_{ij} & z_{ij}
 \end{equation*}
 denote this relative position. Its distance and angular coordinates follow directly from the Cartesian-to-spherical transformation $\xi(\cdot)$:
 \begin{equation*}
-\gls{r_d} = \left\|\Delta\mathbf{p}_{ij}\right\|,
+\gls{r_d} = r_{ij} = \left\|\Delta\mathbf{p}_{ij}\right\|,
 \qquad
 \alpha_{ij} = \operatorname{atan2}(y_{ij},x_{ij}),
 \qquad
@@ -603,7 +604,7 @@ denote this relative position. Its distance and angular coordinates follow direc
 \end{equation*}
 so that
 \begin{equation*}
-\zeta_{2,ij}
+\boldsymbol{\zeta}_{2,ij}
 =
 \begin{bmatrix}
 \alpha_{ij}\\
@@ -620,43 +621,43 @@ Unlike the original formulation, these variables are not obtained by solving sep
 \begin{algorithmic}[1]
 
 \State $\mathcal{A} \gets \text{all agents}$ \Comment{active set}
-\For{$n_{\mathrm{MPC}}$ iterations}
+\For{\gls{iter_opti} iterations}
     \For{each active agent $i \in \mathcal{A}$}
-        \State Set $\mathbf{b}_{\mathrm{eq}} \gets
-        [\mathbf{p}_i^\top,\mathbf{v}_i^\top,\mathbf{a}_i^\top]^\top$.
+        \State Set $\gls{B_eq} \gets
+        [\gls{chaser_i_pos}^\top,\gls{chaser_i_vel}^\top,\gls{chaser_i_acc}^\top]^\top$.
 
         \State Solve the trajectory subproblem
         \begin{equation*}
         \begin{bmatrix}
-        \bar{\mathbf A} & \gls{A_eq}^\top\\
+        \gls{A_bar} & \gls{A_eq}^\top\\
         \gls{A_eq} & \mathbf 0
         \end{bmatrix}
         \begin{bmatrix}
-        \mathbf c_i\\
+        \boldsymbol{\zeta}_{i,1}\\
         \boldsymbol{\mu}
         \end{bmatrix}
         =
         \begin{bmatrix}
-        \bar{\mathbf B}\\
+        \gls{B_bar}\\
         \gls{B_eq}
         \end{bmatrix},
         \end{equation*}
 
-        \State Predict $\mathbf p_i[k]$ and, for each neighboring agent $j$, compute
+        \State Predict $\gls{p_i_pos_h}[k]$ and, for each neighboring agent $j$, compute
         \begin{equation*}
-        (\zeta_{2,ij}[k],\zeta_{3,ij}[k])
+        (\boldsymbol{\zeta}_{2,ij}[k],\zeta_{3,ij}[k])
         \gets
-        \xi\!\left( \mathbf{p}_{i}[k] - \mathbf{p}_{j,H}[k] \right),
+        \xi\!\left( \gls{p_i_pos_h}[k] - \mathbf{p}_{j,H}[k] \right),
         \end{equation*}
-        \hspace{\algorithmicindent}then update $\mathbf b_{\mathrm{obs}}$.
+        \hspace{\algorithmicindent}then update $\gls{B_obs}$.
 
         \State Update the slack variables
         \begin{equation*}
-        \mathbf s
+        \gls{slack}
         \gets
         \max\left(
         \mathbf 0,\,
-        \mathbf h-\mathbf G\mathbf c_i
+        \mathbf h-\mathbf G\boldsymbol{\zeta}_{i,1}
         -\boldsymbol{\lambda}_{\mathrm{ineq}}/\rho_{\mathrm{ineq}}
         \right).
         \end{equation*}
@@ -664,13 +665,13 @@ Unlike the original formulation, these variables are not obtained by solving sep
         \State Compute the residuals
         \begin{equation*}
         \mathbf r_{\mathrm{eq}}
-        =\gls{A_eq}\mathbf c_i-\gls{B_eq},
+        =\gls{A_eq}\boldsymbol{\zeta}_{i,1}-\gls{B_eq},
         \quad
         \mathbf r_{\mathrm{ineq}}
-        =\mathbf G\mathbf c_i-\mathbf h+\mathbf s,
+        =\mathbf G\boldsymbol{\zeta}_{i,1}-\mathbf h+\gls{slack},
         \quad
         \mathbf r_{\mathrm{obs}}
-        =\gls{A_obs}\mathbf c_i-\gls{B_obs}.
+        =\gls{A_obs}\boldsymbol{\zeta}_{i,1}-\gls{B_obs}.
         \end{equation*}
 
         \State Update the dual variables
@@ -711,27 +712,27 @@ Applying this transformation to the Equation~\eqref{eq.6:MPC_optimization} the f
             J_g =&\; \gls{w_g} \sum_{k=0}^{\gls{Horizon}-1}
             \|\gls{p_i_pos_h}[k] - \gls{p_i_desired}[k]\|^2
             \Leftrightarrow \\
-            J_g =&\; \gls{w_g} \|\gls{W_0} \zeta - \gls{p_i_desired}\|^2
+            J_g =&\; \gls{w_g} \|\gls{W_0} \boldsymbol{\zeta} - \gls{p_i_desired}\|^2
             \Leftrightarrow \\
             J_g =&\; \gls{w_g}
             \left(
-                \zeta^\top \gls{W_0}^\top \gls{W_0} \zeta
-                - 2\gls{p_i_desired}^\top \gls{W_0} \zeta
+                \boldsymbol{\zeta}^\top \gls{W_0}^\top \gls{W_0} \boldsymbol{\zeta}
+                - 2\gls{p_i_desired}^\top \gls{W_0} \boldsymbol{\zeta}
                 + \gls{p_i_desired}^\top\gls{p_i_desired}
             \right)
             \Leftrightarrow \\
-            J_g =&\; \zeta^\top
-            \underbrace{(\gls{w_g} \gls{W_0}^\top \gls{W_0})\zeta}_{Q_g}
-            - \underbrace{2\gls{w_g}\gls{p_i_desired}^\top \gls{W_0}}_{q_g}
-            \zeta
+            J_g =&\; \boldsymbol{\zeta}^\top
+            \underbrace{(\gls{w_g} \gls{W_0}^\top \gls{W_0})\boldsymbol{\zeta}}_{\mathbf{Q}_g}
+            - \underbrace{2\gls{w_g}\gls{p_i_desired}^\top \gls{W_0}}_{\mathbf{q}_g}
+            \boldsymbol{\zeta}
         \end{aligned}
         &
         \begin{aligned}
             J_s =&\; \gls{w_s} \sum_{k=0}^{\gls{Horizon}-1} \|\gls{p_i_acc_h}[k]\|^2 \Leftrightarrow \\
-            J_s =&\; \gls{w_s} (\gls{W_2} \zeta)^\top (\gls{W_2} \zeta) \Leftrightarrow \\
-            J_s =&\; \zeta^\top
-            \underbrace{\gls{w_s}(\gls{W_2})^\top \gls{W_2}}_{Q_s}
-            \zeta
+            J_s =&\; \gls{w_s} (\gls{W_2} \boldsymbol{\zeta})^\top (\gls{W_2} \boldsymbol{\zeta}) \Leftrightarrow \\
+            J_s =&\; \boldsymbol{\zeta}^\top
+            \underbrace{\gls{w_s}(\gls{W_2})^\top \gls{W_2}}_{\mathbf{Q}_s}
+            \boldsymbol{\zeta}
         \end{aligned}
     \end{array}
 \end{equation*}
@@ -741,7 +742,7 @@ Applying this transformation to the Equation~\eqref{eq.6:MPC_optimization} the f
 \end{equation*}
 \begin{equation*}
     \mathbf{Q}_{1D} = \gls{w_g} \gls{W_0}^\top \gls{W_0} + \gls{w_s} \gls{W_2}^\top \gls{W_2} \qquad
-    q^\top_{(x,y,z)} = -2\gls{w_g} \gls{p_i_desired} \gls{W_0}
+    \mathbf{q}^\top_{(x,y,z)} = -2\gls{w_g} \gls{p_i_desired} \gls{W_0}
 \end{equation*}
 Since the three Cartesian coordinates are treated independently in the
 objective, the full Hessian is block diagonal,
@@ -763,24 +764,24 @@ For the three spatial coordinates,
 \begin{equation}
 \mathbf{q}=
 \begin{bmatrix}
-q_x\\
-q_y\\
-q_z
+\mathbf{q}_x\\
+\mathbf{q}_y\\
+\mathbf{q}_z
 \end{bmatrix},
 \qquad
 \begin{aligned}
-q_x&=
--2\gls{w_g} \gls{p_desired}_x
+\mathbf{q}_x&=
+-2\gls{w_g} p^\star_{i,x}
 \gls{W_0}^{\mathsf T}\mathbf 1,\\
-q_y&=
--2\gls{w_g} \gls{p_desired}_y
+\mathbf{q}_y&=
+-2\gls{w_g} p^\star_{i,y}
 \gls{W_0}^{\mathsf T}\mathbf 1,\\
-q_z&=
--2\gls{w_g} \gls{p_desired}_z
+\mathbf{q}_z&=
+-2\gls{w_g} p^\star_{i,z}
 \gls{W_0}^{\mathsf T}\mathbf 1.
 \end{aligned}
 \end{equation}
-and $\mathbf 1\in\mathbb R^{\gls{Horizon}}$ is a vector of ones.
+where $p^\star_{i,x}$, $p^\star_{i,y}$ and $p^\star_{i,z}$ are the components of \gls{p_i_desired}, and $\mathbf 1\in\mathbb R^{\gls{Horizon}}$ is a vector of ones.
 
 \subsection{Equality Constraint Matrices}
 
@@ -815,15 +816,15 @@ and $\gls{B_eq}$ given by
 \gls{B_eq}
 =
 \begin{bmatrix}
-p_{i,a}\\
-v_{i,a}\\
-a_{i,a}
+\mathbf{p}_{i,a}\\
+\mathbf{v}_{i,a}\\
+\mathbf{a}_{i,a}
 \end{bmatrix}.
 \label{eq.6:a_eq_b_eq}
 \end{equation}
-Here $\gls{A_eq}\in\mathbb{R}^{9\times 3(n+1)}$, and the decision vector $\mathbf{x}\in\mathbb{R}^{3(n+1)}$ stacks the control points with the three axes. Each block row selects one axis of one derivative order, and $p_{i,a}$, $v_{i,a}$, $a_{i,a}\in\mathbb{R}^3$ denote the initial position, velocity and acceleration.
+Here $\gls{A_eq}\in\mathbb{R}^{9\times 3(n+1)}$, and the decision vector $\mathbf{x}\in\mathbb{R}^{3(n+1)}$ stacks the control points with the three axes. Each block row selects one axis of one derivative order, and $\mathbf{p}_{i,a}$, $\mathbf{v}_{i,a}$, $\mathbf{a}_{i,a}\in\mathbb{R}^3$ denote the initial position, velocity and acceleration.
 
-The equality associated with obstacle avoidance is given by a helper matrix defined by $A_{\mathrm{obs,blk}}$
+The equality associated with obstacle avoidance is given by a helper matrix defined by $\mathbf{A}_{\mathrm{obs,blk}}$
 \begin{equation*}
     \mathbf{A}_{\mathrm{obs,blk}}
     =
@@ -866,7 +867,7 @@ The velocity matrix can be define by
 \end{equation}
 where each block is interpreted according to the ordering of the
 optimization variables. This matrix maps the control-point vector to the
-sampled $x$, $y$, and $z$ components of velocity being each row of $G_{\mathrm{vel}}$ each one of the axis.
+sampled $x$, $y$, and $z$ components of velocity being each row of $\mathbf{G}_{\mathrm{vel}}$ each one of the axis.
 
 Similarly, the acceleration mapping is
 \begin{equation}
@@ -886,7 +887,7 @@ The resulting matrices have dimensions
 \in
 \mathbb{R}^{3\gls{Horizon}\times3(n+1)}.
 \end{equation}
-The component-wise velocity bounds  $ |\gls{p_i_vel_h} [k]| \leq  \overline{v}$, can then be written as $G_{\mathrm{vel}} x \leq \overline{v}$, the same logic is applied to the acceleration $G_{\mathrm{acc}} x \leq \overline{a}$.
+The component-wise velocity bounds  $ |\gls{p_i_vel_h} [k]| \leq  \overline{v}$, can then be written as $\mathbf{G}_{\mathrm{vel}} \mathbf{x} \leq \overline{v}$, the same logic is applied to the acceleration $\mathbf{G}_{\mathrm{acc}} \mathbf{x} \leq \overline{a}$.
 These constraints can be assembled into a single matrix,
 \begin{equation}
     \begin{aligned}
@@ -1025,21 +1026,21 @@ constraints and let $\gls{B_eq}$ denote the corresponding current
 position, velocity, and acceleration. The KKT system is
 \begin{equation}
 \begin{bmatrix}
-\overline{\mathbf{A}} & \gls{A_eq}^{\mathsf T}\\
+\gls{A_bar} & \gls{A_eq}^{\mathsf T}\\
 \gls{A_eq} & 0
 \end{bmatrix}
 \begin{bmatrix}
 \gls{bern_coefs}^{k+1}\\
-\mu^{k+1}
+\boldsymbol{\mu}^{k+1}
 \end{bmatrix}
 =
 \begin{bmatrix}
-\overline{\mathbf{B}}\\
+\gls{B_bar}\\
 \gls{B_eq}
 \end{bmatrix},
 \label{eq:6:KKT}
 \end{equation}
-where $\mu^{k+1}$ is the Lagrange multiplier associated with the initial-state equality constraints and $(\cdot)^{k+1}$ is the subscript for the solver iteration, not horizon iteration.
+where $\boldsymbol{\mu}^{k+1}$ is the Lagrange multiplier associated with the initial-state equality constraints and $(\cdot)^{k+1}$ is the subscript for the solver iteration, not horizon iteration.
 
 The first block row corresponds to the augmented quadratic objective, while the second block row enforces the equality constraints. Solving this system yields the updated Bernstein control points $\gls{bern_coefs}^{k+1}$, from which the complete position, velocity, and acceleration trajectories can be reconstructed using \gls{W_0}, \gls{W_1}, and \gls{W_2}.
 
@@ -1262,7 +1263,7 @@ While the target is inside the restricted airspace, the agents converge towards 
 The minimum pairwise distance (blue) starts below the safety threshold, because the agents are initially deployed close to each other, and rises above it within the first seconds. From then on it remains above the threshold for the entire simulation, settling at about $3$--$4$\,m. The margin with respect to the threshold is therefore large, which shows that the collision-aware constraint is conservative for this scenario. The maximum distance (red) decreases from its initial value to about $10$\,m once the agents are on the mesh, and the mean (dashed) remains roughly constant at about $6$--$7$\,m. A small step is visible in the mean at $t\approx 10$\,s, caused by the removal of the four agents from the set of active pairs. The figure does not show the agents that lost power, so it does not assess whether the remaining agents keep a safe distance from them.
 
 \paragraph{Velocity components (Figure~\ref{fig.6:multiple_results_joined_12_agents_loss_dijkstra}(c)).}
-All three components remain inside the imposed bounds $[v_\text{min}, v_\text{max}]$ (dashed lines) during the entire simulation. The bounds are reached in two situations. In the first, the agents move from their initial positions to the mesh in the first seconds, which saturates mainly $v_x$ and $v_y$. In the second, the agents follow the target along its circular trajectory, during which $v_y$ saturates at its upper bound for roughly ten seconds. During these periods the agents are velocity-limited, which contributes to the tracking error discussed below. The $v_z$ component stays close to zero with short oscillations, consistent with a target trajectory that changes altitude only slightly. The spikes that appear after $t=10$\,s correspond to the redistribution of the remaining agents after the power loss, and the flat segments at zero correspond to periods in which the agents are already at their goals.
+All three components remain inside the imposed bounds $[-\overline{v}, \overline{v}]$ (dashed lines) during the entire simulation. The bounds are reached in two situations. In the first, the agents move from their initial positions to the mesh in the first seconds, which saturates mainly $v_x$ and $v_y$. In the second, the agents follow the target along its circular trajectory, during which $v_y$ saturates at its upper bound for roughly ten seconds. During these periods the agents are velocity-limited, which contributes to the tracking error discussed below. The $v_z$ component stays close to zero with short oscillations, consistent with a target trajectory that changes altitude only slightly. The spikes that appear after $t=10$\,s correspond to the redistribution of the remaining agents after the power loss, and the flat segments at zero correspond to periods in which the agents are already at their goals.
 
 \paragraph{Tracking error (Figure~\ref{fig.6:multiple_results_joined_12_agents_loss_dijkstra}(d)).}
 The tracking error is the distance between each agent and its desired Lloyd point. Its staircase profile results from the Voronoi update running only once per second, since the goal is held constant between updates and then changes abruptly. The error is largest at the beginning and around $t=10$\,s, where it reaches a peak for one agent of roughly $8$--$9$\,m, because the goals change significantly when the agents are lost. In the following seconds it decreases to almost zero at $t\approx 14$\,s, when the target moves slowly relative to the formation. It then rises to about $4$\,m at $t\approx 20$\,s, when the target moves fastest and the agents are velocity-limited, and returns to near zero at $t\approx 25$\,s. This correlation with the velocity saturation of Figure~\ref{fig.6:multiple_results_joined_12_agents_loss_dijkstra}(c) indicates that the error is driven by the target's motion and the agents' velocity limit, and not by instability of the controller. The spread between agents is small during the smooth phases, which indicates consistent behaviour across the swarm.

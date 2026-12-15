@@ -64,7 +64,7 @@ Poisson disk sampling is a stochastic sampling technique that enforces a minimum
 
 Poisson disk samples are generated using the \textit{fast algorithm}~\cite{poisson_sampling_disk}. The method improves efficiency by restricting candidate samples to a neighborhood around existing points. A background grid is used to accelerate distance queries, with the cell size chosen as $\gls{min_dist} / \sqrt{n}$ in an $n$-dimensional domain, ensuring that each cell contains at most one sample.
 
-The algorithm starts by placing an initial random sample in the domain and adding it to an active list. While this list is not empty, a sample is selected and up to \gls{P_k} candidate points are generated uniformly in the spherical annulus between radii \( r \) and \( 2r \). If a candidate is at least distance \gls{min_dist} from all existing samples, it is accepted and added to the active list. If no valid candidate is found after \gls{P_k} attempts, the sample is removed from the active list.
+The algorithm starts by placing an initial random sample in the domain and adding it to an active list. While this list is not empty, a sample is selected and up to \gls{P_k} candidate points are generated uniformly in the spherical annulus between radii \( r \) and \( 2r \), where \( r = \gls{min_dist} \) is the minimum sampling distance. If a candidate is at least distance \gls{min_dist} from all existing samples, it is accepted and added to the active list. If no valid candidate is found after \gls{P_k} attempts, the sample is removed from the active list.
 
 Because each iteration either adds or removes a sample and the number of candidate attempts is bounded by a constant, the overall computational complexity of the algorithm is \( O(N) \), being \( N \) the total number of samples. A key advantage of this approach is that it generalizes naturally to arbitrary dimensions, making it well suited for multi-dimensional sampling problems.
 
@@ -149,7 +149,7 @@ Poisson Disk\\Sampling:
 & \makecell{\textbf{Poisson Disk}} \\
 \hline
 \makecell{Parameters}
-& \makecell{$K=29$}
+& \makecell{$N=29$}
 & \makecell{--}
 & \makecell{$\gls{P_k} = 30$,\\ $r=0.093$} \\
 
@@ -186,7 +186,7 @@ Poisson Disk & 1012 & 0.0640 & 0.2533 & 515388.4 \\
 \end{tabular}
 \end{table}
 
-As shown in Figure~\ref{fig.4:centalized_methods_points_on_sphere}, the three methods produce noticeably different agent distributions, a difference that the metrics in Tables~\ref{annex:Runtime comparison of point sampling methods} and~\ref{tab:sphere_spacing} make quantitative. The longitude \& latitude method can be discarded due to the limitation on the number of agent formations possible despite it producing the most regular spacing of the three methods ($d_{NN,\min}/d_{NN,\text{avg}} = 0.9712$, CV $= 0.0068$).
+As shown in Figure~\ref{fig.4:centalized_methods_points_on_sphere}, the three methods produce noticeably different agent distributions, a difference that the metrics in Tables~\ref{annex:Runtime comparison of point sampling methods} and~\ref{tab:sphere_spacing} make quantitative. Here, $d_{NN}$ denotes the distance from each point to its nearest neighbor, CV($d_{NN}$) its coefficient of variation (standard deviation over mean), and the Riesz energy is $\sum_{i<j}\|\mathbf{x}_i-\mathbf{x}_j\|^{-s}$, with $\mathbf{x}_i$ the position of the $i$-th point and $s$ the energy exponent. The longitude \& latitude method can be discarded due to the limitation on the number of agent formations possible despite it producing the most regular spacing of the three methods ($d_{NN,\min}/d_{NN,\text{avg}} = 0.9712$, CV $= 0.0068$).
 
 This leaves two viable options: the Fibonacci lattice and Poisson disk sampling. In terms of runtime, the Fibonacci lattice is by far the fastest of the two, completing in a mean of $1.075\times10^{-4}\,\text{s}$ against $7.51\times10^{-2}\,\text{s}$ for Poisson disk sampling (Table~\ref{annex:Runtime comparison of point sampling methods}) -- a factor of roughly $698\times$, consistent with Figure~\ref{fig.4:centalized_comparing_methods_box_shape}. The Fibonacci lattice is also markedly more consistent, with a standard deviation $21\times$ smaller than the lon--lat method's ($3.66\times10^{-5}\,\text{s}$ vs.\ $7.69\times10^{-4}\,\text{s}$) and over an order of magnitude smaller than Poisson disk sampling's ($1.4\times10^{-3}\,\text{s}$).
 
@@ -472,7 +472,7 @@ Three candidate control strategies were implemented and evaluated under identica
     \end{tabular}
 \end{table}
 
-The \textit{convergence time to goal} is defined as the time required for all agents to reach an error to the objective \gls{p_desired} of less than \SI{0.1}{\meter}. In the case of the \texttt{fmincon} and \gls{APF} controllers, since no fixed objective point exists, this is instead evaluated as the error between the relative distance \gls{d_pT} and the desired radius \gls{r_desired}. The \textit{final goal tracking error} corresponds to the distance \gls{d_pT}, or, in the Lyapunov case, the distance to the objective. The \textit{reference tracking error} is defined as the error between the objective given to the low-level controller (Mellinger) and the actual position of the agent \gls{chaser_pos}. The \textit{average inter-agent distance} is the average geodesic distance maintained between agents after \SI{30}{\second}. Finally, the \textit{total computation time} refers to the time required to compute the \SI{30}{\second} simulation for each case.
+The \textit{convergence time to goal} is defined as the time required for all agents to reach an error to the objective \gls{p_desired} of less than \SI{0.1}{\meter}. In the case of the \texttt{fmincon} and \gls{APF} controllers, since no fixed objective point exists, this is instead evaluated as the error between the relative distance $\|\gls{d_pT}\|$ and the desired radius \gls{r_desired}. The \textit{final goal tracking error} corresponds to the distance $\|\gls{d_pT}\|$, or, in the Lyapunov case, the distance to the objective. The \textit{reference tracking error} is defined as the error between the objective given to the low-level controller (Mellinger) and the actual position of the agent \gls{chaser_pos}. The \textit{average inter-agent distance} is the average geodesic distance maintained between agents after \SI{30}{\second}. Finally, the \textit{total computation time} refers to the time required to compute the \SI{30}{\second} simulation for each case.
 
 \begin{table}[htbp]
     \centering

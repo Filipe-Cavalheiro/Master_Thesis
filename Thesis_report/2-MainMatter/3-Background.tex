@@ -105,7 +105,7 @@ Consider a control-affine nonlinear system
 \begin{equation}
 \dot{\mathbf{x}}=f(\mathbf{x})+g(\mathbf{x})\mathbf{u},
 \end{equation}
-and let the safe set be defined as
+where $\mathbf{x}\in\mathbb{R}^n$ is the state, $\mathbf{u}$ is the control input, and $f$ and $g$ are the drift and input vector fields, and let the safe set be defined as
 \begin{equation}
 \mathcal{C}=\{\mathbf{x}\in\mathbb{R}^n:h(\mathbf{x})\geq0\}.
 \end{equation}
@@ -124,7 +124,7 @@ A major development of \gls{CBF} theory was the integration of safety constraint
 =
 \text{arg} \min_{\mathbf{u}}\quad&
 \frac{1}{2}(\mathbf{u}-\mathbf{u}_{\mathrm{nom}})^T
-H
+\mathbf{H}
 (\mathbf{u}-\mathbf{u}_{\mathrm{nom}})\\
 \text{s.t.}\quad&
 L_fh(\mathbf{x})+L_gh(\mathbf{x})\mathbf{u}+\alpha(h(\mathbf{x}))\geq0,\\
@@ -132,7 +132,7 @@ L_fh(\mathbf{x})+L_gh(\mathbf{x})\mathbf{u}+\alpha(h(\mathbf{x}))\geq0,\\
 \mathbf{u}_{\min}\leq \mathbf{u}\leq \mathbf{u}_{\max}.
 \end{aligned}
 \end{equation}
-The nominal controller $\mathbf{u}_{\mathrm{nom}}$ defines the desired behavior, while the \gls{CBF} constraint restricts the optimization to inputs that satisfy the safety condition. Consequently, the \gls{QP} can be interpreted as a safety filter that modifies the nominal command only when necessary to maintain the prescribed safe set.
+where $\hat{\mathbf{u}}$ is the filtered (safe) input, $\mathbf{H}$ is a positive-definite weighting matrix, and $\mathbf{u}_{\min}$, $\mathbf{u}_{\max}$ are the input bounds. The nominal controller $\mathbf{u}_{\mathrm{nom}}$ defines the desired behavior, while the \gls{CBF} constraint restricts the optimization to inputs that satisfy the safety condition. Consequently, the \gls{QP} can be interpreted as a safety filter that modifies the nominal command only when necessary to maintain the prescribed safe set.
 
 \gls{MPC} provides a different optimization-based approach to collision avoidance. Instead of constraining only the instantaneous control input, \gls{MPC} predicts the future system evolution over a finite horizon and optimizes a sequence of control inputs or trajectory parameters. Collision avoidance can therefore be formulated directly as a constraint on predicted future positions. Surveys of multi-rotor \gls{UAV} guidance identify receding-horizon and \gls{MPC} approaches as an important class of trajectory planners, alongside alternative numerical optimization and learning-based methods \cite{quanSurveyUAVMotion2020,chenUAVPathplanningAlgorithms2026}.
 
@@ -149,12 +149,12 @@ A generic MPC problem can be written as
         & k=0,\ldots,\gls{Horizon}-1.
     \end{aligned}
 \end{equation}
-where $\mathbf{x}_k$ and $\mathbf{u}_k$ are the predicted state and input at step $k$ of a horizon of \gls{Horizon} steps, $\mathcal{X}$ and $\mathcal{U}$ are the admissible state and input sets, and $h(\cdot)\geq0$ collects the safety constraints. For multi-agent trajectory planning, a collision constraint can directly impose a minimum separation between predicted trajectories,
+where $J$ is the cost function, $\mathbf{x}_k$ and $\mathbf{u}_k$ are the predicted state and input at step $k$ of a horizon of \gls{Horizon} steps, $\mathcal{X}$ and $\mathcal{U}$ are the admissible state and input sets, and $h(\cdot)\geq0$ collects the safety constraints. For multi-agent trajectory planning, a collision constraint can directly impose a minimum separation between predicted trajectories,
 \begin{equation}
 \|\gls{chaser_i_pos} [k]-\mathbf{p}_j[k]\|
-\geq \gls{d_min},
+\geq d_{\mathrm{safe}},
 \end{equation}
-or, as used in this thesis, an anisotropic safety envelope will later on be introduced in Equation~\eqref{eq.6:MPC_collision} through a constraint of the form
+where $d_{\mathrm{safe}} > 0$ is the minimum allowed separation, or, as used in this thesis, an anisotropic safety envelope will later on be introduced in Equation~\eqref{eq.6:MPC_collision} through a constraint of the form
 \begin{equation*}
 \left\|
 \boldsymbol{\Theta}_{ij}^{-1}
@@ -162,6 +162,7 @@ or, as used in this thesis, an anisotropic safety envelope will later on be intr
 \right\|
 \geq1.
 \end{equation*}
+where $\boldsymbol{\Theta}_{ij}$ is the diagonal matrix containing the semi-axis lengths of the safety envelope between agents $i$ and $j$.
 
 Do note that this formulation differs fundamentally from a \gls{CBF}-\gls{QP}. The \gls{MPC} formulation considers the predicted trajectory over a finite horizon and can simultaneously impose collision, velocity, acceleration, smoothness, and terminal constraints. \gls{CBF}-\gls{QP} methods, in contrast, typically modify a nominal control input through an instantaneous safety constraint derived from the barrier function.
 
@@ -243,7 +244,7 @@ An influential contribution in this area was presented by Mellinger and Kumar, w
 The minimum-snap formulation is based on minimizing the integral of the fourth derivative of position, as shown in Equation~\eqref{eq.2:minimum_snap_eq},
 
 \begin{equation}
-\mathbf{J}_{\mathrm{snap}}
+J_{\mathrm{snap}}
 =
 \int_{0}^{T}
 \left\|
@@ -251,7 +252,7 @@ The minimum-snap formulation is based on minimizing the integral of the fourth d
 \right\|^{2}dt,
 \label{eq.2:minimum_snap_eq}
 \end{equation}
-subject to the required boundary and continuity conditions. Minimizing higher-order derivatives produces smooth trajectories that are more suitable for quadrotor flight than trajectories based solely on geometric distance.
+subject to the required boundary and continuity conditions, where $T$ is the trajectory duration. Minimizing higher-order derivatives produces smooth trajectories that are more suitable for quadrotor flight than trajectories based solely on geometric distance.
 
 The importance of this approach extends beyond minimum-snap optimization itself. Polynomial trajectory representations provide a convenient mathematical structure in which smoothness, waypoint constraints, and dynamic limits can be incorporated into a single optimization problem. Consequently, polynomial trajectories have become widely used in UAV trajectory generation and subsequent trajectory-tracking control.
 
@@ -307,14 +308,14 @@ The \gls{RUAV} dynamics are given by
         &\gls{chaser_vel} = \mathbf{v} \\
         &\dot{\gls{chaser_ori}} = \mathbf{E}(\gls{chaser_ori})^{-1}\, \gls{chaser_ang_vel} \\
         &\gls{chaser_acc} = \gls{drone_mass}^{-1}\, \mathbf{R}_{IB}(\gls{chaser_ori})^{T}
-            \big(\gls{p_force} + \gls{p_drag_force}\big) - \gls{gravity}\, \mathbf{e}_3 \\
+            \big(\gls{p_force} + \gls{p_drag_force}\big) - \gls{gravity}\, \mathbf{E}_3 \\
         &\dot{\gls{chaser_ang_vel}} = \gls{drone_inertial_matrix}^{-1}
             \Big(-S(\gls{chaser_ang_vel}) \big(\gls{drone_inertial_matrix}\,
             \gls{chaser_ang_vel}\big) + \gls{p_torque} + \gls{p_drag_torque}\Big)
     \end{aligned}
     \label{eq.3:ruav_dynamics}
 \end{equation}
-where $\mathbf{e}_3 = [0\ 0\ 1]^T$ is the inertial-frame vertical unit vector, so gravity
+where $\mathbf{E}_3 = [0\ 0\ 1]^T$ is the inertial-frame vertical unit vector, so gravity
 requires no rotation since it already acts in the inertial frame.
 
 Throughout this thesis, $\mathbf{R}_{IB}(\gls{chaser_ori})$ is defined so that it rotates a vector
@@ -396,7 +397,7 @@ This model is controlled via a nonlinear internal controller derived from the wo
 
 \section{Lyapunov Stability and Lyapunov-Based Control} \label{sec.3:Lyapunov Stability and Lyapunov-Based Control}
 
-Lyapunov theory provides a rigorous framework for analyzing the stability of nonlinear dynamical systems and for designing stabilizing control laws without the need to explicitly solve the system equations. In this work, Lyapunov-based methods are employed to analyze and ensure the stability of a reduced-attitude control system evolving on manifolds. A brief introduction to Lyapunov control is presented, with a particular focus on the Lyapunov controller proposed in \cite{rampAttitudeAngularVelocity2015,} and its formal definition. This section summarizes the Lyapunov-based reduced-attitude control framework introduced in \cite{rampAttitudeAngularVelocity2015,}, which serves as the mathematical foundation for the higher-level control strategy developed in the subsequent sections of this thesis.
+Lyapunov theory provides a rigorous framework for analyzing the stability of nonlinear dynamical systems and for designing stabilizing control laws without the need to explicitly solve the system equations. In this work, Lyapunov-based methods are employed to analyze and ensure the stability of a reduced-attitude control system evolving on manifolds. A brief introduction to Lyapunov control is presented, with a particular focus on the Lyapunov controller proposed in \cite{rampAttitudeAngularVelocity2015} and its formal definition. This section summarizes the Lyapunov-based reduced-attitude control framework introduced in \cite{rampAttitudeAngularVelocity2015}, which serves as the mathematical foundation for the higher-level control strategy developed in the subsequent sections of this thesis.
 
 Consider a nonlinear dynamical system of the form
 
@@ -527,7 +528,7 @@ A standard continuous-time consensus protocol is given by
 \begin{equation}
     \dot{x}_i = \sum_{j=1}^{\gls{n_D}} a_{ij} (x_j - x_i),
 \end{equation}
-which can be written in compact form as
+which can be written in compact form, with $\mathbf{x} = [x_1\ \cdots\ x_{\gls{n_D}}]^T$, as
 \begin{equation}
     \dot{\mathbf{x}} = -\gls{laplacian_matrix}\mathbf{x}.
 \end{equation}
@@ -567,5 +568,5 @@ Based on these considerations, formation control schemes are more informatively 
 
 This classification also clarifies the use of commonly employed terms such as \emph{local} and \emph{relative}. The term \emph{relative} can be precisely associated with sensing variables expressed in local coordinate frames rather than a global one, while the term \emph{local} may refer either to limited interaction ranges, neighbor-based information exchange, or the absence of a global coordinator. By explicitly characterizing sensing requirements and interaction topology, these notions can be unambiguously defined without resorting to the vague notion of decentralization.
 
-In summary, rather than relying on the potentially confusing centralized-decentralized dichotomy, this thesis adopts the classification framework proposed in \cite{Oh2015}, which emphasizes sensing capabilities and interaction topology. This approach provides a more precise and technically grounded basis for analyzing and comparing formation control strategies, and it better reflects the fundamental trade-offs between information availability, inter-agent communication, and achievable formation objectives.
+In summary, rather than relying on the potentially confusing centralized-decentralized dichotomy, this thesis adopts the classification framework proposed in \cite{Oh2015}, which emphasizes sensing capabilities and interaction topology. This approach provides a more precise and technically grounded basis for analyzing and comparing formation control strategies, and it better reflects the fundamental trade-offs between information availability, inter-agent communication, and achievable formation objectives. The titles of Chapters~\ref{cha:Centralized Development} and~\ref{cha:Decentralized Development} nevertheless keep the conventional names \emph{centralized} and \emph{decentralized}, since they are readily identified by the reader; the introduction of each of these chapters then states explicitly, in the terms of this framework, the sensing and interaction properties of the corresponding architecture.
 
