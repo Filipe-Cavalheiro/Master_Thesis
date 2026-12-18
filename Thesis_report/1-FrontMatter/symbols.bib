@@ -353,7 +353,7 @@
   sort = {d_pT},
   type = {symbols},
   name = {\ensuremath{\mathbf{d}_{T}}},
-  description = {relative vector between a mesh vertex and the target \gls{target_pos}}
+  description = {relative vector from the target to an agent (Chapter 4) or to a mesh vertex (Chapter 6)}
 }
 
 @symbol{sphere_radius,
@@ -451,7 +451,7 @@
   sort = {voronoi_region},
   type = {symbols},
   name = {\ensuremath{\mathcal{V}}},
-  description = {voronoi region set}
+  description = {Voronoi region set}
 }
 
 @symbol{ith_voronoi_region,
@@ -570,7 +570,7 @@
   sort = {P_k},
   type = {symbols},
   name = {\ensuremath{P_k}},
-  description = {number of tries per poisson point}
+  description = {number of tries per Poisson point}
 }
 
 @symbol{bern_coefs,
@@ -584,7 +584,7 @@
   sort = {W_0},
   type = {symbols},
   name = {\ensuremath{\mathbf{W}_0}},
-  description = {bernstein basis matrix}
+  description = {Bernstein basis matrix}
 }
 
 @symbol{W_1,
@@ -605,7 +605,7 @@
   sort = {d_pT_normal},
   type = {symbols},
   name = {\ensuremath{d_{T}^{\bot}}},
-  description = {signed distance between the target and the restricted-airspace boundary, positive outside}
+  description = {signed distance between the target and the restricted-airspace boundary, positive inside}
 }
 
 @symbol{interpolation,
@@ -662,7 +662,7 @@
 @symbol{iter_opti,
   sort = {iter_opti},
   type = {symbols},
-  name = {\ensuremath{n_{\mathrm{SQP}}}},
+  name = {\ensuremath{n_{\mathrm{ADMM}}}},
   description = {maximum number of optimization iterations}
 }
 

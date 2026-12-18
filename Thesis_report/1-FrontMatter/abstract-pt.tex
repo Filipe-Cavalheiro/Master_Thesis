@@ -9,11 +9,11 @@
 
 \glsresetall
 
-O aumento da popularidade dos drones tem sido acompanhado por um número crescente de entradas acidentais em espaço aéreo restrito, com perturbações documentadas em aeroportos e noutras infraestruturas críticas. Nesta tese propõe-se uma resposta não destrutiva: um enxame de drones que cerca um alvo intruso não cooperativo e forma uma barreira visível, avisando o seu operador de que se encontra em espaço aéreo restrito e levando-o a retirar o drone da zona. Neste contexto, um alvo não cooperativo é aquele que não partilha qualquer objetivo de controlo com os perseguidores, sem que seja, no entanto, tratado como um adversário.
+O aumento da popularidade dos drones tem sido acompanhado por um número crescente de entradas acidentais em espaço aéreo restrito, com perturbações documentadas em aeroportos e noutras infraestruturas críticas. Nesta tese propõe-se uma resposta não destrutiva: um enxame de drones que cerca um alvo intruso não cooperativo e forma uma barreira visível, avisando o seu operador de que se encontra em espaço aéreo restrito e incentivando-o a retirar o drone da zona. Neste contexto, um alvo não cooperativo é aquele que não partilha qualquer objetivo de controlo com os perseguidores, sem que seja, no entanto, tratado como um adversário.
 
 Grande parte dos métodos de cerco existentes limita-se ao plano ou entende o cerco como a contenção do alvo no invólucro convexo dos perseguidores. Este trabalho trata o caso tridimensional completo, em que os agentes têm de se distribuir uniformemente em torno do alvo, sem deixar nenhuma direção a descoberto. Para isso, desenvolvem-se três arquiteturas, cada uma mais geral do que a anterior. Na primeira, centralizada, os agentes são colocados sobre a esfera através de um reticulado de Fibonacci e conduzidos por um controlador geométrico baseado em Lyapunov, ficando o seguimento de baixo nível a cargo de um controlador de Mellinger. Na segunda, descentralizada, os agentes estimam a posição do alvo por consenso numa rede espacial e reorganizam-se com o algoritmo de Lloyd aplicado a células de Voronoi, construídas a partir do invólucro convexo ou de semiplanos. Na terceira, a formação passa a poder assumir a forma de qualquer malha de superfície, incluindo uma variante ponderada pela velocidade do alvo e uma configuração em barreira, e as trajetórias passam a ser geradas por um controlador preditivo baseado em modelo (MPC) com polinómios de Bernstein, sujeito a limites de velocidade e de aceleração e a restrições de colisão.
 
-Em simulação, com até 31 agentes, alvos parados e em movimento e a perda de vários agentes em pleno voo, as formações convergem e voltam a fechar-se em torno do alvo, e a distância entre agentes mantém-se acima de um limiar de segurança durante quase toda a simulação. Apresentam-se ainda comparações entre métodos de distribuição de pontos, de planeamento de trajetórias e de prevenção de colisões. Tanto quanto é do conhecimento do autor, a combinação aqui proposta, que junta a geração de formações sobre superfícies, a redistribuição geométrica descentralizada e a prevenção de colisões ao nível da trajetória para um alvo em movimento, ainda não foi estudada de forma sistemática na literatura consultada.
+Em simulação, com até 31 agentes, alvos parados e em movimento e a perda de vários agentes em pleno voo, as formações fecham-se em torno de alvos parados e reorganizam-se após a perda de agentes, com um erro persistente para alvos em movimento, e a distância entre agentes mantém-se acima do limiar de segurança durante a maior parte do tempo simulado na maioria dos cenários. Apresentam-se ainda comparações entre métodos de distribuição de pontos, de planeamento de trajetórias e de redução do risco de colisão. Tanto quanto é do conhecimento do autor, a combinação aqui proposta, que junta a geração de formações sobre superfícies, a redistribuição geométrica descentralizada e o planeamento de trajetórias com consideração de colisões para um alvo em movimento, ainda não foi estudada de forma sistemática na literatura consultada.
 
 % Palavras-chave do resumo
 \keywords{
@@ -21,9 +21,8 @@ Cerco com múltiplos UAV \and
 Controlo de formação \and
 Controlador baseado em Lyapunov \and
 Veículo aéreo não tripulado \and
-Veículo terrestre não tripulado \and
 Controlo preditivo baseado em modelo \and
-Prevenção de colisões \and
+Planeamento com consideração de colisões \and
 Diagramas de Voronoi e algoritmo de Lloyd \and
 Planeamento de trajetórias
 }

@@ -12,10 +12,10 @@ The growing popularity of drones has been accompanied by a rising number of
 unintentional incursions into restricted airspace, with documented
 disruptions to airports and other critical infrastructure. This thesis
 proposes a non-destructive response: a swarm of drones that encircles an
-intruding, non-cooperative target and forms a visible barrier, signalling
+intruding, non-cooperative target and forms a visible barrier, signaling
 to its operator that the airspace is restricted and encouraging the target
 to leave. Here, non-cooperative means that the target shares no
-control objective with the pursuers; it is not modelled as an adversary.
+control objective with the pursuers; it is not modeled as an adversary.
  
 Most existing encirclement methods are planar or define encirclement as
 convex containment. This work addresses the fully three-dimensional case,
@@ -33,14 +33,12 @@ and trajectory generation is replaced by a Bernstein-polynomial model
 predictive control (MPC) with velocity, acceleration and collision
 constraints.
  
-Simulations with up to 31-agents, static and moving targets, and the
-mid-flight loss of several agents show that the formations converge and
-reform around the target, and that inter-agent distances stay above a
-safety threshold for almost the whole simulation. Comparisons of
-point-distribution, path-planning and collision-avoidance methods are also
+Simulations with up to 31 agents, static and moving targets, and the
+mid-flight loss of several agents show that the formations close around static targets and redistribute after the loss of agents, with a persistent error for moving targets, and that inter-agent distances stay above the safety threshold for most of the simulated time in most scenarios. Comparisons of
+point-distribution, path-planning and collision-aware methods are also
 reported. To the author's knowledge, this specific combination of
 surface-based formation generation, decentralized geometric redistribution
-and trajectory-level collision avoidance for a moving target has not been
+and collision-aware trajectory planning for a moving target has not been
 systematically studied in the reviewed literature.
 
 % Abstract keywords
@@ -49,9 +47,8 @@ Multi-UAV encirclement \and
 Formation control \and
 Lyapunov-based controller \and
 Unmanned Aerial Vehicle\and
-Unmanned Ground Vehicle \and
 Model Predictive Control \and
-Collision avoidance \and
+Collision-aware planning \and
 Voronoi diagrams and Lloyd's algorithm \and
 Path planning
 }

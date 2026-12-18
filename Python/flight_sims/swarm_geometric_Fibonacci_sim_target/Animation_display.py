@@ -456,10 +456,10 @@ def tracking_error_plot(data: SimulationData, param: Param):
     shade_flight_phases(ax, data)
     for iD in range(param.sim.nD):
         ax.plot(time_vec, pos_error_norm[iD, :],
-                 label=f"Drone {iD}", color=data.colors[iD], linewidth=1.2)
+                 label=f"Drone {iD+1}", color=data.colors[iD], linewidth=1.2)
 
     ax.set_xlabel("Time [s]")
-    ax.set_ylabel(r"Position tracking error $\|p - r_i q^\star\|$ [m]")
+    ax.set_ylabel(r"Position tracking error $\|\mathbf{p}_i - \mathbf{p}_i^{\mathrm{ref}}\|$ [m]")
     ax.set_title("Agent Position Tracking Error Over Time")
     ax.xaxis.label.set_fontsize(16)
     ax.yaxis.label.set_fontsize(16)
@@ -492,10 +492,12 @@ def interagent_geodesic_distance_plot(data: SimulationData, param: Param):
     shade_flight_phases(ax, data)
     for p_idx, (i, j) in enumerate(agent_pairs):
         ax.plot(time_vec, inter_agent_dist_hist[p_idx, :],
-                label=f"Drone {i}-{j}", linewidth=1.2)
+                label=f"Drone {i+1}-{j+1}", linewidth=1.2)
 
-    # Highlight the minimum inter-agent distance at every timestep
-    ax.plot(time_vec, np.ones([len(time_vec),1])*data.min_safe_dist, color="k", linewidth=2.0,
+    # min_safe_dist is a geodesic angle on the unit sphere: convert it to the
+    # Euclidean separation at the desired radius, as the curves are in metres
+    min_dist_m = 2 * param.sim.sphere_radius * np.sin(data.min_safe_dist / 2)
+    ax.plot(time_vec, np.ones([len(time_vec),1])*min_dist_m, color="k", linewidth=2.0,
             linestyle="--", label="Min distance")
 
     ax.set_xlabel("Time [s]")
@@ -614,7 +616,7 @@ def trajectory_plot(data, param):
         # Full trajectory
         ax.plot(
             pos[0, :], pos[1, :], pos[2, :],
-            color=data.colors[iD], lw=2, label=f'agent {iD}',
+            color=data.colors[iD], lw=2, label=f'agent {iD+1}',
             zorder=z,
         )
 
@@ -633,7 +635,7 @@ def trajectory_plot(data, param):
         )
 
     if param.sim.nD <= 6: 
-        ax.legend(loc='upper right', fontsize=16)
+        ax.legend(loc='upper right', bbox_to_anchor=(0.12, 1.0), fontsize=16)
 
     print("saving trajectory plot")
     plt.savefig(
@@ -641,7 +643,7 @@ def trajectory_plot(data, param):
             param.display.save_location,
             f"trajectory_{param.sim.nD}_agents.pdf"
         ),
-        bbox_inches="tight"
+        bbox_inches="tight", pad_inches=0.4
     )
     print("Done.")
 

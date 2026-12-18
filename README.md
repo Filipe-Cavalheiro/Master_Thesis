@@ -4,7 +4,7 @@
 
 MSc thesis in Electrical and Computer Engineering, NOVA FCT, by Filipe Cavalheiro (adviser: Prof. Bruno J. Guerreiro). Submitted 2026-09-30.
 
-A swarm of chaser drones surrounds a moving, non-cooperative target drone. The chasers are spread over a surface around the target: a sphere (Fibonacci lattice) or a general surface (Voronoi / CVT mesh). Each chaser reaches its point through decentralized control with collision avoidance (APF, CBF, distributed MPC). This repository holds the MATLAB prototypes, the Python simulations, the Crazyflie + OptiTrack flight code, the thesis report and the defence presentation.
+A swarm of chaser drones surrounds a moving, non-cooperative target drone. The chasers are spread over a surface around the target: a sphere (Fibonacci lattice) or a general surface (Voronoi / CVT mesh). Each chaser reaches its point through decentralized, collision-aware control (APF, CBF, distributed MPC). This repository holds the MATLAB prototypes, the Python simulations, the Crazyflie + OptiTrack flight code, the thesis report and the defence presentation.
 
 ## What the repository does
 
@@ -14,7 +14,7 @@ A swarm of chaser drones surrounds a moving, non-cooperative target drone. The c
 
 ![The same instant: real video, simulated camera view, overlay](docs/images/overlay_strip.jpg)
 
-**Simulations.** A swarm keeps a formation around a moving target that it can only estimate (distributed estimation), avoids collisions, and changes the formation shape on the fly. With the restricted-airspace layer, it forms a wall in front of the Lisbon airport's prohibited zone.
+**Simulations.** A swarm keeps a formation around a moving target that it can only estimate (distributed estimation), accounts for possible collisions, and changes the formation shape on the fly. With the restricted-airspace layer, it forms a wall in front of the Lisbon airport's prohibited zone.
 
 | Formation that changes shape (sphere, cone, disc) along the target's path | 12 drones with the distributed MPC around a moving target |
 |---|---|

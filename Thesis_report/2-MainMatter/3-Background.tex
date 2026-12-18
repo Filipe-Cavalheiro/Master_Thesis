@@ -16,7 +16,7 @@
 \section{Introduction}
 \label{sec.3:Introduction}
 
-Several concepts are required for a proper understanding of this thesis, some of which have not yet been introduced in the state of the art presented in chapter~\ref{cha:State of the art}. This chapter covers collision avoidance and safety-critical control, polynomial and Bernstein trajectory representations, the vehicle model and its low-level controller, Lyapunov stability, Lloyd's algorithm (including its geodesic version on meshes), network topologies and consensus.
+Several concepts are required for a proper understanding of this thesis, some of which have not yet been introduced in the state of the art presented in Chapter~\ref{cha:State of the art}. This chapter covers collision avoidance and safety-critical control, polynomial and Bernstein trajectory representations, the vehicle model and its low-level controller, Lyapunov stability, Lloyd's algorithm (including its geodesic version on meshes), network topologies, consensus, and the classification of centralized and decentralized systems.
 
 \section{Collision avoidance and safety-critical control}
 
@@ -24,13 +24,13 @@ Collision avoidance in multi-agent systems can be addressed using a range of app
 
 \subsection{Artificial Potential Fields} \label{sec.3:Artificial Potential Fields}
 
-\gls{APF} are a widely used method for motion planning
+\glspl{APF} are a widely used method for motion planning
 and collision avoidance in multi-agent systems. The main idea is to model the
 motion of each agent as if it were influenced by an artificial potential field,
 where attractive potentials pull the agent toward desired goals and repulsive
 potentials push it away from obstacles or other agents.
 
-Let $\mathbf{q}_i \in \mathbb{S}^2$ denote the position of agent $i$. The total artificial
+Let $\mathbf{q}_i \in \mathbb{S}^2$ denote the position of agent $i$; since the gradients below are computed in $\mathbb{R}^3$, the resulting control input is projected onto the tangent space of $\mathbb{S}^2$ at $\mathbf{q}_i$ when the agent is constrained to the sphere. The total artificial
 potential $U_i(\mathbf{q}_i)$ is typically defined as the sum of an attractive potential
 $U_i^{\mathrm{att}}$ and a repulsive potential $U_i^{\mathrm{rep}}$,
 \begin{equation}
@@ -94,11 +94,11 @@ attractive and repulsive components,
 \begin{equation}
     \mathbf{u}_i = \mathbf{u}_i^{\mathrm{att}} + \mathbf{u}_i^{\mathrm{rep}}.
 \end{equation}
-\gls{APF} methods are attractive due to their simplicity, decentralization, and low computational cost. However, they suffer from well-known limitations, including the presence of local minima, oscillatory behavior near obstacles, and the lack of formal guarantees on collision avoidance. Despite these limitations, APFs remain a practical and widely adopted solution  \cite{Litimein2021} for real-time multi-agent navigation and are often combined with other techniques to improve robustness and safety.
+\gls{APF} methods are attractive due to their simplicity, decentralization, and low computational cost per agent for simple potentials such as the ones above. However, they suffer from well-known limitations, including the presence of local minima, oscillatory behavior near obstacles, and the lack of general formal guarantees on collision avoidance, such guarantees being available only for carefully designed potentials such as navigation functions. Despite these limitations, APFs remain a practical and widely adopted solution  \cite{Litimein2021} for real-time multi-agent navigation and are often combined with other techniques to improve robustness and safety.
 
 \subsection{CBF, QP, MPC} \label{sec.3:CBF_QP_MPC}
 
-\gls{CBF} provide a formal framework for enforcing state constraints through forward invariance of a predefined safe set. The concept of barrier functions predates \gls{CBF} and was developed in the context of safety verification and invariant-set analysis. Barrier certificates were introduced for nonlinear and hybrid-system safety verification by Prajna and collaborators \cite{prajnaSafetyVerificationHybrid2004}, while Wieland and Allgöwer subsequently introduced the notion of \gls{CBF} for synthesizing feedback controllers that enforce safety constraints \cite{wielandCONSTRUCTIVESAFETYUSING2007}.
+\glspl{CBF} provide a formal framework for enforcing state constraints through forward invariance of a predefined safe set. The concept of barrier functions predates \gls{CBF} and was developed in the context of safety verification and invariant-set analysis. Barrier certificates were introduced for nonlinear and hybrid-system safety verification by Prajna and collaborators \cite{prajnaSafetyVerificationHybrid2004}, while Wieland and Allgöwer subsequently introduced the notion of \gls{CBF} for synthesizing feedback controllers that enforce safety constraints \cite{wielandCONSTRUCTIVESAFETYUSING2007}.
 
 Consider a control-affine nonlinear system
 
@@ -116,7 +116,7 @@ L_fh(\mathbf{x})+L_gh(\mathbf{x})\mathbf{u}+\alpha(h(\mathbf{x}))\geq0,
 \end{equation}
 where $L_fh$ and $L_gh$ denote the Lie derivatives of $h$ with respect to the system dynamics and input vector field, respectively, and \(\alpha(\cdot)\) is an extended class-$\mathcal{K}$ function. Satisfying this inequality prevents the system trajectory from leaving the safe set under the assumptions of the \gls{CBF} construction.
 
-A major development of \gls{CBF} theory was the integration of safety constraints with optimization-based control, in this case by having the \gls{CBF} constraints together with \gls{CLF} in a \gls{QP}, allows a nominal performance objective to be retained while enforcing safety constraints \cite{amesControlBarrierFunction2017b}. A typical CBF-QP can be expressed as
+A major development of \gls{CBF} theory was the integration of safety constraints with optimization-based control: combining the \gls{CBF} constraints with \glspl{CLF} in a \gls{QP} allows a nominal performance objective to be retained while enforcing safety constraints \cite{amesControlBarrierFunction2017b}. A typical CBF-QP can be expressed as
 
 \begin{equation}
 \begin{aligned}
@@ -129,7 +129,7 @@ A major development of \gls{CBF} theory was the integration of safety constraint
 \text{s.t.}\quad&
 L_fh(\mathbf{x})+L_gh(\mathbf{x})\mathbf{u}+\alpha(h(\mathbf{x}))\geq0,\\
 &
-\mathbf{u}_{\min}\leq \mathbf{u}\leq \mathbf{u}_{\max}.
+\mathbf{u}_{\min}\leq \mathbf{u}\leq \mathbf{u}_{\max}{,}
 \end{aligned}
 \end{equation}
 where $\hat{\mathbf{u}}$ is the filtered (safe) input, $\mathbf{H}$ is a positive-definite weighting matrix, and $\mathbf{u}_{\min}$, $\mathbf{u}_{\max}$ are the input bounds. The nominal controller $\mathbf{u}_{\mathrm{nom}}$ defines the desired behavior, while the \gls{CBF} constraint restricts the optimization to inputs that satisfy the safety condition. Consequently, the \gls{QP} can be interpreted as a safety filter that modifies the nominal command only when necessary to maintain the prescribed safe set.
@@ -146,7 +146,7 @@ A generic MPC problem can be written as
         \mathbf{x}_{k+1}=f(\mathbf{x}_k,\mathbf{u}_k),\\
         & h(\mathbf{x}_k)\geq0,\\
         & \mathbf{x}_k\in\mathcal{X}, \mathbf{u}_k\in\mathcal{U},\\
-        & k=0,\ldots,\gls{Horizon}-1.
+        & k=0,\ldots,\gls{Horizon}-1,
     \end{aligned}
 \end{equation}
 where $J$ is the cost function, $\mathbf{x}_k$ and $\mathbf{u}_k$ are the predicted state and input at step $k$ of a horizon of \gls{Horizon} steps, $\mathcal{X}$ and $\mathcal{U}$ are the admissible state and input sets, and $h(\cdot)\geq0$ collects the safety constraints. For multi-agent trajectory planning, a collision constraint can directly impose a minimum separation between predicted trajectories,
@@ -154,23 +154,24 @@ where $J$ is the cost function, $\mathbf{x}_k$ and $\mathbf{u}_k$ are the predic
 \|\gls{chaser_i_pos} [k]-\mathbf{p}_j[k]\|
 \geq d_{\mathrm{safe}},
 \end{equation}
-where $d_{\mathrm{safe}} > 0$ is the minimum allowed separation, or, as used in this thesis, an anisotropic safety envelope will later on be introduced in Equation~\eqref{eq.6:MPC_collision} through a constraint of the form
+where $d_{\mathrm{safe}} > 0$ is the minimum allowed separation. Alternatively, as used in this thesis, the separation can be expressed through an ellipsoidal safety envelope, introduced in Equation~\eqref{eq.6:MPC_collision}, with a constraint equivalent to
 \begin{equation*}
+{
 \left\|
 \boldsymbol{\Theta}_{ij}^{-1}
-(\gls{chaser_i_pos} [k]-\mathbf{p}_j[k])
+(\gls{p_i_pos_h} [k]-\mathbf{p}_{j,H}[k])
 \right\|
-\geq1.
+\geq1,}
 \end{equation*}
 where $\boldsymbol{\Theta}_{ij}$ is the diagonal matrix containing the semi-axis lengths of the safety envelope between agents $i$ and $j$.
 
-Do note that this formulation differs fundamentally from a \gls{CBF}-\gls{QP}. The \gls{MPC} formulation considers the predicted trajectory over a finite horizon and can simultaneously impose collision, velocity, acceleration, smoothness, and terminal constraints. \gls{CBF}-\gls{QP} methods, in contrast, typically modify a nominal control input through an instantaneous safety constraint derived from the barrier function.
+Note that this formulation differs fundamentally from a \gls{CBF}-\gls{QP}. The \gls{MPC} formulation considers the predicted trajectory over a finite horizon and can simultaneously impose collision, velocity, acceleration, smoothness, and terminal constraints. \gls{CBF}-\gls{QP} methods, in contrast, typically modify a nominal control input through an instantaneous safety constraint derived from the barrier function.
 
 The two approaches are nevertheless closely related and can also be combined. \gls{CBF} constraints can be incorporated into \gls{MPC} formulations to impose formally motivated safety conditions over a prediction horizon, while \gls{MPC} can provide a nominal trajectory or control input that is subsequently filtered by a \gls{CBF}-\gls{QP}. Consequently, \gls{MPC} and \gls{CBF}-\gls{QP} should not be regarded as competing definitions of collision avoidance, but rather as different optimization and safety-enforcement frameworks with different prediction, computational, and theoretical properties.
 
-For the present thesis, as it can be seen in Table~\ref{tab.2:collision_method_comparison}, the collision-avoidance method used in the generalized formation controller is classified as constraint-based \gls{MPC} rather than \gls{CBF} control. The proposed method explicitly constrains predicted inter-agent trajectories using a geometric safety envelope while simultaneously accounting for trajectory tracking, velocity, acceleration, and smoothness objectives. No \gls{CBF} is constructed, and no \gls{CBF} derivative condition is imposed on the instantaneous control input. Making the implemented method described as an \gls{MPC}/\gls{QP}-based collision-avoidance formulation.
+For the present thesis, as can be seen in Table~\ref{tab.2:collision_method_comparison}, the collision-aware method used in the generalized formation controller is classified as constraint-based \gls{MPC} rather than \gls{CBF} control. The proposed method constrains predicted inter-agent trajectories using a geometric safety envelope while simultaneously accounting for trajectory tracking, velocity, acceleration, and smoothness objectives; the collision constraint is enforced through an augmented-Lagrangian penalty within the alternating-minimization solver, so it may be slightly violated if the solver has not fully converged. No \gls{CBF} is constructed, and no \gls{CBF} derivative condition is imposed on the instantaneous control input. The implemented method is therefore an \gls{MPC}/\gls{QP}-based collision-aware formulation.
 
-This distinction is important when comparing the proposed approach with \gls{CBF}-based safety filters. \gls{CBF} methods provide a direct connection between the safety constraint and forward invariance under their theoretical assumptions, whereas the \gls{MPC} formulation used here provides safety through explicit constraints on the predicted trajectory. The latter is particularly advantageous when multiple trajectory-level restrictions must be considered simultaneously, but the resulting safety properties depend on the discretization, prediction horizon, constraint formulation, solver feasibility, and the relationship between the predicted and actual vehicle dynamics.
+This distinction is important when comparing the proposed approach with \gls{CBF}-based safety filters. \gls{CBF} methods provide a direct connection between the safety constraint and forward invariance under their theoretical assumptions, whereas the \gls{MPC} formulation used here promotes safety through soft constraints on the predicted trajectory. The latter is particularly advantageous when multiple trajectory-level restrictions must be considered simultaneously, but the resulting safety properties depend on the discretization, prediction horizon, constraint formulation, solver feasibility, and the relationship between the predicted and actual vehicle dynamics.
 
 
 \begin{table}[htbp]
@@ -215,7 +216,7 @@ Future trajectory + barrier constraints &
 Finite horizon &
 QP/NLP &
 MPC prediction with CBF safety &
-Future work \\
+Not used \\
 
 \hline
 \end{tabularx}
@@ -223,9 +224,9 @@ Future work \\
 
 \section{Trajectory planning}
 
-Trajectory planning is a fundamental component of autonomous \gls{UAV} systems, defining how a vehicle should move between desired spatial configurations while accounting for the temporal evolution of its motion. It is useful to distinguish path planning from trajectory planning. Path planning determines a geometrical route through the environment, whereas trajectory planning additionally assigns time to the motion and therefore determines quantities such as velocity and acceleration. In this sense, trajectory planning is closely connected to the dynamic and control limitations of the \gls{UAV}. Reviews of \gls{UAV} motion planning commonly describe the planning architecture as a combination of a path-finding stage and a subsequent trajectory-optimization stage.\cite{quanSurveyUAVMotion2020} 
+Trajectory planning is a fundamental component of autonomous \gls{UAV} systems, defining how a vehicle should move between desired spatial configurations while accounting for the temporal evolution of its motion. It is useful to distinguish path planning from trajectory planning. Path planning determines a geometrical route through the environment, whereas trajectory planning additionally assigns time to the motion and therefore determines quantities such as velocity and acceleration. In this sense, trajectory planning is closely connected to the dynamic and control limitations of the \gls{UAV}. Reviews of \gls{UAV} motion planning commonly describe the planning architecture as a combination of a path-finding stage and a subsequent trajectory-optimization stage~\cite{quanSurveyUAVMotion2020}.
 
-Trajectory-generation methods for aerial vehicles have evolved from geometric and graph-based path planning toward optimization-based approaches capable of explicitly considering vehicle dynamics, smoothness, and motion constraints. Classical path-planning approaches include graph-search methods, sampling-based methods, artificial potential fields, and other heuristic techniques. Although these methods can efficiently determine collision-free geometric paths, the resulting paths do not necessarily satisfy the dynamic requirements of a quadrotor. For example, a geometrically feasible path may contain discontinuities or excessive curvature that cannot be followed by a real vehicle at the required velocity and acceleration. Consequently, trajectory optimization is generally introduced as a subsequent stage in which the geometric solution is converted into a dynamically feasible motion. \cite{quanSurveyUAVMotion2020,chenUAVPathplanningAlgorithms2026}
+Trajectory-generation methods for aerial vehicles have evolved from geometric and graph-based path planning toward optimization-based approaches capable of explicitly considering vehicle dynamics, smoothness, and motion constraints. Classical path-planning approaches include graph-search methods, sampling-based methods, artificial potential fields, and other heuristic techniques. Although these methods can efficiently determine collision-free geometric paths, the resulting paths do not necessarily satisfy the dynamic requirements of a quadrotor. For example, a geometrically feasible path may contain discontinuities or excessive curvature that cannot be followed by a real vehicle at the required velocity and acceleration. Consequently, trajectory optimization is generally introduced as a subsequent stage in which the geometric solution is converted into a dynamically feasible motion~\cite{quanSurveyUAVMotion2020,chenUAVPathplanningAlgorithms2026}.
 
 \subsection{Polynomial trajectory generation}
 
@@ -239,7 +240,7 @@ Polynomial representations are among the most established approaches for generat
 \end{equation}
 where each coordinate is represented by a polynomial whose coefficients are selected to satisfy waypoint, continuity, and dynamic constraints.
 
-An influential contribution in this area was presented by Mellinger and Kumar, who proposed a minimum-snap trajectory-generation method for quadrotors. Their formulation generates smooth three-dimensional trajectories through specified waypoints while considering constraints on velocity, acceleration, and control inputs. The method also demonstrated real-time trajectory generation and experimental execution of aggressive quadrotor trajectories. \cite{mellingerMinimumSnapTrajectory2011}
+An influential contribution in this area was presented by Mellinger and Kumar, who proposed a minimum-snap trajectory-generation method for quadrotors. Their formulation generates smooth three-dimensional trajectories through specified waypoints while considering constraints on velocity, acceleration, and control inputs. The method also demonstrated real-time trajectory generation and experimental execution of aggressive quadrotor trajectories~\cite{mellingerMinimumSnapTrajectory2011}.
 
 The minimum-snap formulation is based on minimizing the integral of the fourth derivative of position, as shown in Equation~\eqref{eq.2:minimum_snap_eq},
 
@@ -264,10 +265,10 @@ A degree-\(n\) trajectory can be written in Bernstein form as
 \begin{equation}
 \mathbf{p}(\tau)
 =
-\sum_{i=0}^{n} b_{i,n}(\tau)\,\mathbf{c}_i,
+\sum_{m=0}^{n} b_{m,n}(\tau)\,\boldsymbol{\zeta}_m,
 \label{eq.3:bernstein_curve}
 \end{equation}
-where $\mathbf{c}_i\in\mathbb{R}^3$, $i=0,\ldots,n$, are the control points (the rows of the control-point matrix \gls{bern_coefs}), $\tau\in[0,1]$ is the normalized time, and
+where $\boldsymbol{\zeta}_m\in\mathbb{R}^3$, $m=0,\ldots,n$, are the control points (the rows of the control-point matrix \gls{bern_coefs}), $\tau\in[0,1]$ is the normalized time, and
 \begin{equation}
 b_{i,n}(\tau)
 =
@@ -384,7 +385,7 @@ together with a torque about all three body axes.
 
 This full nonlinear model is used throughout the rest of this thesis for
 simulation and control design, providing a realistic representation of the
-\gls{RUAV} dynamics, it is important to note that despite the capabilities of this model, for the rest of this thesis its assumed a drag value of zero and wind is never simulated, having more realistic simulation left for future work. 
+\gls{RUAV} dynamics. Note, however, that despite the capabilities of this model, drag is set to zero in the simulations of Chapters~\ref{cha:Centralized Development} and~\ref{cha:Decentralized Development} (a nonzero coefficient is used only in Chapter~\ref{cha:Generalized Development}, see Table~\ref{tab.6:all_params}) and wind is never simulated; more realistic simulations are left for future work.
 
 This model is controlled via a nonlinear internal controller derived from the work of Daniel Mellinger and Vijay Kumar \cite{mellingerMinimumSnapTrajectory2011}, referred to from this point on as the "Mellinger Controller." The controller receives as inputs the desired position \gls{p_desired}, velocity \gls{v_desired}, and acceleration \gls{a_desired} \cite{AlexandraGonalvesRodrigues2023, Crazyflie_mellinger}, and computes the required thrust commands for each motor of the quadrotor. Figure~\ref{fig.3:mellinger_controller_architecture} illustrates the architecture of the Mellinger Controller, where the Position Controller outputs the desired force \gls{f_desired} and the Attitude Controller outputs the desired actuation torque \gls{attitude_torque_desired}.
 
@@ -397,7 +398,7 @@ This model is controlled via a nonlinear internal controller derived from the wo
 
 \section{Lyapunov Stability and Lyapunov-Based Control} \label{sec.3:Lyapunov Stability and Lyapunov-Based Control}
 
-Lyapunov theory provides a rigorous framework for analyzing the stability of nonlinear dynamical systems and for designing stabilizing control laws without the need to explicitly solve the system equations. In this work, Lyapunov-based methods are employed to analyze and ensure the stability of a reduced-attitude control system evolving on manifolds. A brief introduction to Lyapunov control is presented, with a particular focus on the Lyapunov controller proposed in \cite{rampAttitudeAngularVelocity2015} and its formal definition. This section summarizes the Lyapunov-based reduced-attitude control framework introduced in \cite{rampAttitudeAngularVelocity2015}, which serves as the mathematical foundation for the higher-level control strategy developed in the subsequent sections of this thesis.
+Lyapunov theory provides a rigorous framework for analyzing the stability of nonlinear dynamical systems and for designing stabilizing control laws without the need to explicitly solve the system equations. In this work, Lyapunov-based methods are employed to analyze and ensure the stability of a reduced-attitude control system evolving on manifolds. This section introduces the Lyapunov stability results used in Chapter~\ref{cha:Centralized Development} to analyze the reduced-attitude controller proposed in \cite{rampAttitudeAngularVelocity2015}, which serves as the mathematical foundation for the higher-level control strategy developed in this thesis.
 
 Consider a nonlinear dynamical system of the form
 
@@ -406,7 +407,7 @@ Consider a nonlinear dynamical system of the form
 \end{equation}
 where $\mathbf{x} \in \mathbb{R}^n$ denotes the system state. An equilibrium point $\mathbf{x}_e$ satisfies $f(\mathbf{x}_e) = 0$ and can be shifted to the origin via an appropriate change of variables.
 
-Let $V : \mathbb{R}^n \rightarrow \mathbb{R}$ be a continuously differentiable, positive-definite $V(\mathbf{x}) \geq 0$ function with $V(\mathbf{0}) = 0$ if and only if $\mathbf{x} = \mathbf{0}$. If its time derivative along system trajectories satisfies $\dot{V}(\mathbf{x}) \le 0, \;  \forall \mathbf{x}$ and $\dot{V}(\mathbf{x}) < 0$ for all $\mathbf{x} \neq \mathbf{0}$, then the equilibrium is asymptotically stable.
+Let $\mathcal{D}\subseteq\mathbb{R}^n$ be a neighborhood of the origin and let $V : \mathcal{D} \rightarrow \mathbb{R}$ be a continuously differentiable function with $V(\mathbf{0}) = 0$ and $V(\mathbf{x}) > 0$ for all $\mathbf{x}\in\mathcal{D}\setminus\{\mathbf{0}\}$. If its time derivative along system trajectories satisfies $\dot{V}(\mathbf{x}) \le 0$ for all $\mathbf{x}\in\mathcal{D}$, the equilibrium is stable. If, in addition, $\dot{V}(\mathbf{x}) < 0$ for all $\mathbf{x}\in\mathcal{D}\setminus\{\mathbf{0}\}$, the equilibrium is (locally) asymptotically stable. Global asymptotic stability additionally requires $\mathcal{D}=\mathbb{R}^n$ and $V$ to be radially unbounded. The same results hold, with $\mathcal{D}$ a neighborhood of the equilibrium, for systems evolving on a smooth manifold such as $\mathbb{S}^2$.
 
 \section{Lloyd's algorithm and Voronoi diagrams} \label{annex:Lloyd's algorithm}
 
@@ -428,7 +429,7 @@ A Voronoi diagram partitions a metric space into regions according to the proxim
 \end{equation}
 Thus, each point in a Voronoi region is at least as close to its associated site as to any other site.
 
-In Lloyd's algorithm, whose pseudocode available at Algorithm~\ref{alg.3:lloyds_algorithm}, these regions are used to determine the subsequent position of each site. At each iteration, the domain is first partitioned according to the current site locations. The centroid of each region is then computed, and the corresponding site is moved toward, or directly relocated to, this centroid. The process is repeated until a specified convergence criterion is satisfied.
+In Lloyd's algorithm, whose pseudocode is given in Algorithm~\ref{alg.3:lloyds_algorithm}, these regions are used to determine the subsequent position of each site. At each iteration, the domain is first partitioned according to the current site locations. The centroid of each region is then computed, and the corresponding site is moved toward, or directly relocated to, this centroid. The process is repeated until a specified convergence criterion is satisfied.
 
 \begin{algorithm}[h]
 \caption{Lloyd's algorithm}
@@ -491,11 +492,11 @@ Its elements are defined as
 \begin{equation}
     a_{ij} =
     \begin{cases}
-        a_{ij} > 0, & \text{if agent $j$ sends information to agent $i$}, \\
+        w_{ij} > 0, & \text{if agent $j$ sends information to agent $i$}, \\
         0, & \text{otherwise},
     \end{cases}
 \end{equation}
-where the positive value $a_{ij}$ is the weight of the communication link (in this thesis, $a_{ij}=1$ for every link of the graph).
+where the positive value $w_{ij}$ is the weight of the communication link (in this thesis, $w_{ij}=1$ for every link of the graph).
 For undirected graphs, $\gls{adj_matrix}$ is symmetric.
 
 The adjacency matrix determines which agents influence each other and with what relative strength.
@@ -512,7 +513,7 @@ where $\gls{degree_matrix} = \text{diag}(d^{\mathrm{deg}}_1, \dots, d^{\mathrm{d
 \end{equation}
 
 The Laplacian matrix plays a central role in consensus analysis.
-It has the following important properties:
+For undirected graphs, it has the following important properties (for directed graphs, the eigenvalues have non-negative real parts):
 \begin{itemize}
     \item $\gls{laplacian_matrix}\mathbf{1} = \mathbf{0}$, where $\mathbf{1}$ is the vector of all ones.
     \item All eigenvalues of $\gls{laplacian_matrix}$ are non-negative.
@@ -533,26 +534,26 @@ which can be written in compact form, with $\mathbf{x} = [x_1\ \cdots\ x_{\gls{n
     \dot{\mathbf{x}} = -\gls{laplacian_matrix}\mathbf{x}.
 \end{equation}
 
-This dynamics drives the agents toward a common value by reducing the disagreement between neighboring states.
+These dynamics drive the agents toward a common value by reducing the disagreement between neighboring states.
 If the communication graph is connected, all states converge to a consensus value
 \begin{equation}
     \lim_{t \to \infty} x_i(t) = x^\ast, \quad \forall i.
 \end{equation}
 
-For connected undirected graph and equal/unweighted or symmetric weights the consensus value corresponds to the average of the initial states.
-The convergence rate is influenced by the second smallest eigenvalue of the Laplacian, known as the \textit{algebraic connectivity}. An example of a consensus algorithm can be seen in \cite{Jin2018}, where a consensus algorithm is used in order for given a circular topology all agents obtain the same center around which to form a circle. 
+For connected undirected graphs (whose weights are symmetric), the consensus value corresponds to the average of the initial states.
+The convergence rate is influenced by the second smallest eigenvalue of the Laplacian, known as the \textit{algebraic connectivity}. An example of a consensus algorithm can be seen in \cite{Jin2018}, where, for a circular topology, a consensus algorithm is used so that all agents agree on the same center around which to form a circle.
 
-In the proposed implementation, the desired consensus quantity is time-varying. To reduce sensitivity to measurement variations, an \gls{EMA} is applied. The \gls{EMA} is a widely used method in finances \cite{88532096-312a-3df5-a4f1-b38133fb2ba4} that incorporates both past estimates and new observations. It computes a weighted sum between the previous estimate and the new measurement
+In the proposed implementation, the desired consensus quantity is time-varying. To reduce sensitivity to measurement variations, an \gls{EMA} is applied. The \gls{EMA} is a widely used method in statistical process control \cite{88532096-312a-3df5-a4f1-b38133fb2ba4} that incorporates both past estimates and new observations. It computes a weighted sum between the previous estimate and the new measurement
 
 \begin{equation}
-    \gls{x_EMA}[k] = (1 - \gls{alpha_EMA})\, \gls{x_EMA}[k-1] + \gls{alpha_EMA}\, \gls{y_EMA}[k]
+    \gls{x_EMA}{}[k] = (1 - \gls{alpha_EMA})\, \gls{x_EMA}{}[k-1] + \gls{alpha_EMA}\, \gls{y_EMA}{}[k]
     \label{eq:exponential moving avereaga}
 \end{equation}
-where $\gls{alpha_EMA} \in (0,1]$ is the smoothing factor that determines the relative importance of the new measurement compared to the previous estimate, $\gls{y_EMA}[k]$ is the new measurement and $\gls{x_EMA}[k-1]$ is the previous estimate. This will prove useful in order to have an updating average between agents on the consensus of the target location.
+where $\gls{alpha_EMA} \in (0,1]$ is the smoothing factor that determines the relative importance of the new measurement compared to the previous estimate, $\gls{y_EMA}{}[k]$ is the new measurement and $\gls{x_EMA}{}[k-1]$ is the previous estimate. This will prove useful in order to have an updating average between agents on the consensus of the target location.
 
 \section{Centralized and decentralized systems} \label{sec.2:Centralized and decentralized systems}
 
-As discussed in \cite{Oh2015}, the classification of multi-agent systems into \emph{centralized} and \emph{decentralized} categories is often ambiguous and potentially misleading. The ambiguity primarily stems from the fact that these terms are used with different meanings across the literature, depending on the specific assumptions, architectures, and problem formulations adopted by different author's. As a result, such a binary classification does not always provide meaningful insight into the fundamental properties or limitations of formation control strategies.
+As discussed in \cite{Oh2015}, the classification of multi-agent systems into \emph{centralized} and \emph{decentralized} categories is often ambiguous and potentially misleading. The ambiguity primarily stems from the fact that these terms are used with different meanings across the literature, depending on the specific assumptions, architectures, and problem formulations adopted by different authors. As a result, such a binary classification does not always provide meaningful insight into the fundamental properties or limitations of formation control strategies.
 
 A common interpretation associates centralized control with the presence of a global coordinator that collects information from all agents, computes control or coordination commands, and then distributes them back to the agents. Under this definition, a decentralized system is one in which no such global coordinator exists and each agent computes its control input using only locally available information. While this distinction is conceptually simple, it turns out to be of limited usefulness when surveying formation control algorithms. Indeed, under this criterion, the vast majority of formation control schemes proposed in the literature can be labeled as decentralized, since they do not explicitly rely on a centralized controller. Consequently, the centralized-decentralized dichotomy fails to differentiate effectively between fundamentally different approaches.
 

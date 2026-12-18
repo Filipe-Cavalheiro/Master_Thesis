@@ -18,25 +18,25 @@ As discussed in Chapter~\ref{cha:State of the art}, most existing methods for ag
 
 This chapter is structured into two principal components. The first concerns methods for distributing points on the two-sphere (Section~\ref{sec.4:Direct computation agent spacing on the two-sphere}), addressing how the desired final positions of a given number of agents can be arranged over the sphere. The second component presents the chosen control architecture (Section~\ref{sec.4:Control loop architecture}) responsible for tracking and encircling the target.
 
-\section{Direct computation agent spacing on the two-sphere} \label{sec.4:Direct computation agent spacing on the two-sphere}
+\section{Direct computation of agent spacing on the two-sphere} \label{sec.4:Direct computation agent spacing on the two-sphere}
 
-The first issue concerns the positioning of agents on the surface of a mesh (typically a sphere). This positioning defines the final desired configuration of the agents during target encirclement and therefore requires methods capable of generating points with near-uniform separation on the spherical surface. As previously mentioned in the Chapter~\ref{cha:introduction}, the adoption of a near-uniform distribution is motivated by the uncertainty associated with the target dynamics, since only the target position is assumed to be known. Because the maneuvering capabilities and future motion of the target are unknown, an approximately uniform distribution of agents around the target provides balanced spatial coverage and reduces directional bias in the encirclement configuration. Consequently, regardless of the target's motion direction, the collective reachability set of the agents remains approximately evenly distributed around the target, improving the robustness of the encirclement strategy.
+The first issue concerns the positioning of agents on the surface of a manifold (typically a sphere). This positioning defines the final desired configuration of the agents during target encirclement and therefore requires methods capable of generating points with near-uniform separation on the spherical surface. As previously mentioned in Chapter~\ref{cha:introduction}, the adoption of a near-uniform distribution is motivated by the uncertainty associated with the target dynamics, since only the target position is assumed to be known. Because the maneuvering capabilities and future motion of the target are unknown, an approximately uniform distribution of agents around the target provides balanced spatial coverage and reduces directional bias in the encirclement configuration. Consequently, regardless of the target's motion direction, the collective reachability set of the agents remains approximately evenly distributed around the target, improving the robustness of the encirclement strategy.
 
-This section presents the Fibonacci lattice, the direct computation method that was identified as the most effective for distributing points on a manifold, following an evaluation of multiple candidate approaches. The other direct computation methods tested are compared in Annex~\ref{annex:Other Direct computation agent spacing on the two-sphere}, while positioning strategies that did not yield satisfactory results are discussed in Annex~\ref{annex:Alternative Agent Positioning Strategies}. For simplicity the two-sphere/unit sphere will be the main manifold considered since the problem at hand is encircling a target, where $\mathbb{S}^2 = \{\mathbf{x} \in \mathbb{R}^3 : \|\mathbf{x}\| = 1\}$ denotes the unit sphere (the 2-norm will be defined as $\|.\|$ from now on). 
+This section presents the Fibonacci lattice, the direct computation method that was identified as the most effective for distributing points on the sphere, following an evaluation of multiple candidate approaches. The other direct computation methods tested are compared in Annex~\ref{annex:Other Direct computation agent spacing on the two-sphere}, while positioning strategies that did not yield satisfactory results are discussed in Annex~\ref{annex:Alternative Agent Positioning Strategies}. For simplicity the two-sphere/unit sphere will be the main manifold considered since the problem at hand is encircling a target, where $\mathbb{S}^2 = \{\mathbf{x} \in \mathbb{R}^3 : \|\mathbf{x}\| = 1\}$ denotes the unit sphere (the 2-norm will be denoted by $\|\cdot\|$ from now on).
 
 \label{sec.2:Fibonacci Lattice}
-The Fibonacci lattice, also heavily inspired and influenced by \cite{Latitude_Longitude_vs_fibonacci}, is named after the Fibonacci ratios. The construction is based on the Fibonacci sequence, in which each term from the third onward is the sum of the two preceding terms:
+The Fibonacci lattice, whose presentation here closely follows \cite{Latitude_Longitude_vs_fibonacci}, is named after the Fibonacci numbers. The construction is based on the Fibonacci sequence, in which each term from the third onward is the sum of the two preceding terms:
 \[
 0, 1, 1, 2, 3, 5, 8, 13, 21, \ldots
 \]
 
-Given two consecutive Fibonacci numbers $F_i$ and $F_{i+1}$, the Fibonacci ratio is defined as $F_{i+1}/F_i$.It has been proven~\cite{https://doi.org/10.1155/2013/204674} that this ratio converges rapidly, as $i \to \infty$, to the golden ratio
+Given two consecutive Fibonacci numbers $F_i$ and $F_{i+1}$, the Fibonacci ratio is defined as $F_{i+1}/F_i$. It has been proven~\cite{https://doi.org/10.1155/2013/204674} that this ratio converges rapidly, as $i \to \infty$, to the golden ratio
 \begin{equation}
   \varphi = 1 + \varphi^{-1} = \frac{1 + \sqrt{5}}{2} \simeq 1.618 \ldots .
   \label{eq.2:golden_ratio}
 \end{equation}
 
-The Fibonacci lattice differs in the use of the \emph{golden angle} along the spiral lattice on the sphere where the longitudinal rotation between consecutive points along the generating spiral is given by \eqref{eq.2:golden_angle}, or, equivalently, its explementary angle.
+The Fibonacci lattice differs from the latitude--longitude lattice (see Annex~\ref{annex:Other Direct computation agent spacing on the two-sphere}) in the use of the \emph{golden angle} along the spiral lattice on the sphere where the longitudinal rotation between consecutive points along the generating spiral is given by \eqref{eq.2:golden_angle}, or, equivalently, its explementary angle.
 
 \begin{equation}
   360^\circ \left(1 - \varphi^{-1}\right)
@@ -50,13 +50,13 @@ The Fibonacci lattice differs in the use of the \emph{golden angle} along the sp
   \label{eq.2:golden_angle_complementary}
 \end{equation*}
 
-In some lattice constructions, the golden ratio $\varphi$ is replaced by a rational approximant given by a Fibonacci ratio, this is the case when the total number of points is constrained to be a Fibonacci number. The use of the golden ratio comes from the fact that in a precise sense, it is the 'most irrational' number (worst approximated by rationals) making so near-periodic alignments avoided. As a result, lattice points do not cluster, and spatial uniformity is preserved.
+In some lattice constructions, the golden ratio $\varphi$ is replaced by a rational approximant given by a Fibonacci ratio; this is the case when the total number of points is constrained to be a Fibonacci number. The use of the golden ratio comes from the fact that, in a precise sense, it is the ``most irrational'' number (worst approximated by rationals), so that near-periodic alignments are avoided. As a result, lattice points do not cluster, and spatial uniformity is preserved.
 
 To construct the lattice, let $n_F$ be a natural number and let the integer index $i$ range from $-n_F$ to $+n_F$. The spherical coordinates (in radians) of the $i$th point are given by $\text{lat}_i = \arcsin\!\left(\frac{2i}{2n_F + 1}\right), \text{lon}_i = 2\pi i \varphi^{-1}$, being the total number of points, and therefore of agents, $\gls{n_D} = 2n_F + 1$.
 
-Each point is assigned a unique latitude, while the longitudinal separation between consecutive points corresponds to the golden angle (or its complement), approximately $222.5^\circ$. Also notice that the total number of points is always odd, therefore, the number of agents cannot be any even natural number greater than 1.
+Each point is assigned a unique latitude, while the longitudinal separation between consecutive points corresponds to the golden angle (or its explement), approximately $222.5^\circ$. Also notice that the total number of points is always odd; therefore, the number of agents must be odd.
 
-It is possible to see the resulting formation created by this method in Figure~\ref{fig.3:fibonacci_lattice_demonstration} where its clearly visible the lattice points do not cluster, and spatial uniformity is preserved. For a more intuitive and interactive visualization \cite{fibonacci_lattice_internet} offers an informative illustration of the Fibonacci lattice structure.
+It is possible to see the resulting formation created by this method in Figure~\ref{fig.3:fibonacci_lattice_demonstration}, where it is clearly visible that the lattice points do not cluster, and spatial uniformity is preserved. For a more intuitive and interactive visualization \cite{fibonacci_lattice_internet} offers an informative illustration of the Fibonacci lattice structure.
 
 \begin{figure}[htbp]
     \centering
@@ -68,7 +68,7 @@ It is possible to see the resulting formation created by this method in Figure~\
 \end{figure}
 
 \section{Control loop architecture} \label{sec.4:Control loop architecture}
-This section describes the control strategy implemented, with the objective of not only reaching a desired position but also avoiding collisions with other agents. The system is divided into multiple blocks, each responsible for a specific task, being a simplified diagram containing the main blocks illustrated in Figure~\ref{fig.4:simple_controller_architecture}.
+This section describes the control strategy implemented, with the objective of not only reaching a desired position but also reducing the risk of collisions with other agents. The system is divided into multiple blocks, each responsible for a specific task; a simplified diagram containing the main blocks is shown in Figure~\ref{fig.4:simple_controller_architecture}.
 
 \begin{figure}
   \centering
@@ -77,7 +77,7 @@ This section describes the control strategy implemented, with the objective of n
   \label{fig.4:simple_controller_architecture}
 \end{figure}
 
-Since spherical projections are used repeatedly throughout the analysis, the operator $\Pi^{r,\mathbf{p}}(\cdot)$ is defined to denote the projection onto a sphere of radius $r > 0$ located at $\mathbf{p} \in \mathbb{R}^3$, being for example $\Pi^{1,\mathbf{0}}(\cdot)$ the projection to the unit sphere at the origin. This operator is defined as $\Pi^{r,\mathbf{p}} : \mathbb{R}^3 \to \Gamma^2(r,\mathbf{p})$, being $\Gamma^2(r,\mathbf{p}) \;=\; \left\{ \mathbf{x} \in \mathbb{R}^3 \;\middle|\; \lVert \mathbf{x} - \mathbf{p} \rVert_2 = r \right\}$ for $r > 0$ and $\mathbf{p} \in \mathbb{R}^3$, and is formally defined by Equation~\eqref{eq.4:sphere_projections}
+Since spherical projections are used repeatedly throughout the analysis, the operator $\Pi^{r,\mathbf{p}}(\cdot)$ is defined to denote the projection onto a sphere of radius $r > 0$ located at $\mathbf{p} \in \mathbb{R}^3$, being for example $\Pi^{1,\mathbf{0}}(\cdot)$ the projection to the unit sphere at the origin. This operator is defined as $\Pi^{r,\mathbf{p}} : \mathbb{R}^3 \setminus \{\mathbf{p}\} \to \Gamma^2(r,\mathbf{p})$, being $\Gamma^2(r,\mathbf{p}) \;=\; \left\{ \mathbf{x} \in \mathbb{R}^3 \;\middle|\; \lVert \mathbf{x} - \mathbf{p} \rVert = r \right\}$ for $r > 0$ and $\mathbf{p} \in \mathbb{R}^3$, and is formally defined by Equation~\eqref{eq.4:sphere_projections}
 
 \begin{equation}
 \Pi^{r,\mathbf{p}}(\mathbf{x})
@@ -91,22 +91,22 @@ The points $\gls{q_i}, \gls{q_i_desired} \in \mathbb{S}^2$ are defined as
     \gls{q_i} = \Pi^{1,\mathbf{0}}(\gls{chaser_i_pos} - \gls{target_pos}) \;,\quad \gls{q_i_desired} = \Pi^{1,\mathbf{0}}(\gls{p_i_desired} - \gls{target_pos})
     \label{eq.4:projections_q_and_p}
 \end{equation}
-and they are the projection of the drone $i$ and desired final position, relative to the target \gls{target_pos}, to the unit sphere.
+and they are the projection of the drone $i$ and desired final position, relative to the target \gls{target_pos}, onto the unit sphere.
 
-Desired waypoints on the sphere are generated using the Fibonacci lattice, defining $\gls{p_desired}$. The Mellinger controller follows the reference $\gls{q}$ created by the path planner. Collision avoidance during motion is handled by an \gls{APF}, which helps with safe separation between agents. Additionally, an \gls{EMA} combined with a consensus algorithm estimate the position of the target.
+Desired waypoints on the sphere are generated using the Fibonacci lattice, defining $\gls{p_desired}$. The Mellinger controller follows the position reference $\mathbf{p}_i^{\mathrm{ref}} = \gls{target_pos} + r_i \gls{q_i}$ built from the direction \gls{q_i} created by the path planner. Possible collisions during motion are handled by an \gls{APF}, which helps to keep the agents separated. Additionally, an \gls{EMA} combined with a consensus algorithm estimates the position of the target.
 
-The next sections will focus on specific parts of this architecture starting with the path planning, being the internal low-level controller always the Mellinger controller, defined in Section~\ref{sec.3:Vehicle model and noninear control}. Despite multiple controllers being tested only the lyapunov controller is here presented, all other implementations are located in Annex~\ref{annex:Other path planning controllers} as well as the comparison between them.
+The next sections will focus on specific parts of this architecture starting with the path planning, being the internal low-level controller always the Mellinger controller, defined in Section~\ref{sec.3:Vehicle model and noninear control}. Although multiple controllers were tested, only the Lyapunov controller is presented here; all other implementations, and the comparison between them, are given in Annex~\ref{annex:Other path planning controllers}.
 
 \subsection{Lyapunov control} \label{subsection.4:Lyapunov control}
 
-The Lyapunov controller, formally presented in Section~\ref{sec.3:Lyapunov Stability and Lyapunov-Based Control}, is here used as a geometric controller, based on~\cite{rampAttitudeAngularVelocity2015}. The hierarchical architecture and the Lyapunov-based encirclement controller presented in this section were also published in~\cite{cavalheiroHierarchicalNonlinearControl2026}. This approach first required computing a Fibonacci lattice as a set of reference points $ \gls{p_i_desired} \in \Gamma^2$ distributed on a sphere of radius \gls{r_desired}.
+The Lyapunov controller, whose stability background is given in Section~\ref{sec.3:Lyapunov Stability and Lyapunov-Based Control}, is here used as a geometric controller, based on~\cite{rampAttitudeAngularVelocity2015}. The hierarchical architecture and the Lyapunov-based encirclement controller presented in this section were also published in~\cite{cavalheiroHierarchicalNonlinearControl2026}. This approach first required computing a Fibonacci lattice as a set of reference points $ \gls{p_i_desired} \in \Gamma^2(\gls{r_desired}, \gls{target_pos})$ distributed on a sphere of radius \gls{r_desired}.
 
 Before detailing the path planner's implementation, it is useful to first introduce the complete path planning and Mellinger controller block diagram, shown in Figure~\ref{fig.4:path_planning_mellinger_RUAV}.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{5-Figures/Chapter4/controller_architecture/simplified_path_planning_Mellinger_controller_architecture.drawio.pdf}
-  \caption[Block diagram of path planning, Mellinger controller and RUAV model]{Detailed block diagram of the path planning, Mellinger controller, and \gls{RUAV} architecture.}
+  \caption[Block diagram of path planning, Mellinger controller and RUAV model]{Detailed block diagram of the path planning, Mellinger controller, and \gls{RUAV} architecture. In the path planner, the measured position is used only to initialize the reference states.}
   \label{fig.4:path_planning_mellinger_RUAV}
 \end{figure}
 
@@ -141,17 +141,17 @@ Therefore, the encirclement objective can be decomposed into the following two s
 \lim_{t\to\infty} \gls{q_i}(t) = \gls{q_i_desired}.
 \label{eq.4:decomposed_objectives}
 \end{equation}
-The geometric controller updates the quadrotor reference \gls{q} toward the final desired point on the two-sphere, \gls{q_desired}, and the radius controller reduces the distance between the chasers and the target until the desired radius \gls{r_desired} is achieved. This two new objectives are directly associated with the initial objective since it is possible to see that under \eqref{eq.4:decomposed_objectives}, the original objective
+The geometric controller updates the quadrotor reference \gls{q} toward the final desired point on the two-sphere, \gls{q_desired}, and the radius controller reduces the distance between the chasers and the target until the desired radius \gls{r_desired} is achieved. These two new objectives are directly associated with the initial objective since it is possible to see that under \eqref{eq.4:decomposed_objectives}, the original objective
 \eqref{eq.4:control_objective} is recovered directly from
 \eqref{eq.4:desired_position_decomposition}.
 
 \subsubsection{Geometric Controller}
 
-The geometric controller objective, previously defined in \eqref{eq.4:decomposed_objectives} to drive
+To achieve the angular objective previously defined in \eqref{eq.4:decomposed_objectives},
 \begin{equation*}
 \lim_{t \to \infty} \gls{q_i}(t) = \gls{q_i_desired},
 \end{equation*}
-reduced attitude controllers commonly use the classical error between the desired and current pointing directions, defined by
+reduced-attitude controllers commonly use the classical error between the desired and current pointing directions, defined by
 
 \begin{equation}
     \Psi_r(\gls{q}, \gls{q_desired}) = 1 - \gls{q}^\top \gls{q_desired},
@@ -159,7 +159,7 @@ reduced attitude controllers commonly use the classical error between the desire
     \mathbf{e}_r = S(\gls{q_desired}) \gls{q},
     \label{eq.4:err_ref_dynamic}
 \end{equation}
-this type of error function exhibits degraded performance for large initial attitude errors, particularly when the relative angle exceeds $\pi/2$. In such cases, the magnitude of the error vector decreases as the misalignment increases, reducing the control authority and slowing convergence, visible in Figure~\ref{fig.4:Comparison between error calculations}. To address this limitation, an alternative error is adopted as Equation~\eqref{eq.4:new_err_ref_dynamic}.
+where, in this subsection, the agent index $i$ is dropped for brevity when no ambiguity arises ($\gls{q} \equiv \gls{q_i}$, $\gls{q_desired} \equiv \gls{q_i_desired}$, $\gls{e_q} \equiv \gls{e_q_i}$). This type of error function exhibits degraded performance for large initial attitude errors, particularly when the relative angle exceeds $\pi/2$. In such cases, the magnitude of the error vector decreases as the misalignment increases, reducing the control authority and slowing convergence, visible in Figure~\ref{fig.4:Comparison between error calculations}. To address this limitation, an alternative error is adopted as Equation~\eqref{eq.4:new_err_ref_dynamic}.
 \begin{equation}
     \Psi(\gls{q}, \gls{q_desired}) =
     2 - \sqrt{2(1 + \gls{q}^\top \gls{q_desired})},
@@ -169,7 +169,7 @@ this type of error function exhibits degraded performance for large initial atti
     S(\gls{q_desired}) \gls{q}.
     \label{eq.4:new_err_ref_dynamic}
 \end{equation}
-This function is smooth on $\mathbb{S}^2 \setminus \{- \gls{q_i_desired}\}$ and positive definite about $\gls{q} = \gls{q_desired}$, unlike the classical error, which vanishes at both the desired and antipodal configurations, this error is a strictly monotonic function of the angular separation, so its magnitude never falsely indicates convergence. As a result, large-angle attitude errors are handled more effectively, as shown in Figure~\ref{fig.4:Comparison between error calculations}
+This function is smooth on $\mathbb{S}^2 \setminus \{- \gls{q_desired}\}$ and positive definite about $\gls{q} = \gls{q_desired}$. Unlike the classical error vector $\mathbf{e}_r$, whose magnitude $\sin\theta$ vanishes at both the desired and antipodal configurations ($\theta$ being the angle between \gls{q} and \gls{q_desired}), the magnitude $\|\gls{e_q}\| = \sin(\theta/2)$ is a strictly monotonic function of the angular separation on $[0,\pi)$, so it never falsely indicates convergence. As a result, large-angle attitude errors are handled more effectively, as shown in Figure~\ref{fig.4:Comparison between error calculations}.
 
 % Sub-figures 
 \begin{figure}[htbp]
@@ -189,39 +189,43 @@ This function is smooth on $\mathbb{S}^2 \setminus \{- \gls{q_i_desired}\}$ and 
 \label{fig.4:Comparison between error calculations}
 \end{figure}
 
-This formulation ensures that the magnitude of the configuration error varies monotonically with the angular separation between \gls{q} and \gls{q_desired}, leading to uniform controller response across the sphere.
+This formulation ensures that the magnitude of the configuration error varies monotonically with the angular separation between \gls{q} and \gls{q_desired}, leading to a controller response that grows monotonically with the misalignment.
 
 The controller in question is defined by
 \begin{equation}
 \dot{\mathbf{q}}_i = -\gls{k_geo} S(\gls{e_q_i}) \gls{q_i},
 \label{eq.4:geometric_control}
 \end{equation}
-where \gls{e_q_i} is given be Equation~\eqref{eq.4:new_err_ref_dynamic} and the static gain $\gls{k_geo} > 0$.
+where \gls{e_q_i} is given by Equation~\eqref{eq.4:new_err_ref_dynamic} and $\gls{k_geo} > 0$ is a constant gain.
 
-After the update of the reference \gls{q} is done via the geometric controller the desired position reference $\mathbf{p}_i^{\mathrm{ref}}$ for the nonlinear controller is then obtained by scaling \gls{q_i} to the radius $r_i$ and translating it back to the target, i.e., onto $\Gamma^2(r_i,\gls{target_pos})$, as
+After the update of the reference \gls{q_i} is done via the geometric controller, the desired position reference $\mathbf{p}_i^{\mathrm{ref}}$ for the nonlinear controller is then obtained by scaling \gls{q_i} to the radius $r_i$ and translating it back to the target, i.e., onto $\Gamma^2(r_i,\gls{target_pos})$, as
 \begin{equation*}
     \mathbf{p}_i^{\mathrm{ref}} = \gls{target_pos} + r_i\,\gls{q_i}.
 \end{equation*}
+Note that, in the path planner, \gls{q_i} and $r_i$ are reference states integrated by \eqref{eq.4:geometric_control} and by the radial law \eqref{eq.4:radial_control} introduced below; they coincide with the measured direction and distance of \eqref{eq.4:relative_decomposition} under the tracking assumption stated next.
 
-The control law above generates reference commands for the drone's low-level (inner-loop) controller only, the outer-loop stability result in Theorem~\ref{Theorem.4:geometric_control_almost_globally_asymptotically_stable} therefore relies on the standard time-scale separation assumption, i.e., that the inner-loop attitude and velocity tracking dynamics converge sufficiently fast relative to the outer geometric guidance loop that tracking error can be neglected in the outer-loop analysis.
+The control law above generates reference commands for the drone's low-level (inner-loop) controller only; the outer-loop stability result in Theorem~\ref{Theorem.4:geometric_control_asymptotically_stable} therefore relies on the standard time-scale separation assumption, i.e., that the inner-loop attitude and velocity tracking dynamics converge sufficiently fast relative to the outer geometric guidance loop that the tracking error can be neglected in the outer-loop analysis.
 
 \begin{theorem}
     Given the error function \eqref{eq.4:new_err_ref_dynamic}, the equilibrium
     $\gls{q_i} = \gls{q_i_desired}$ of the closed-loop system
-    \eqref{eq.4:geometric_control} is almost-globally asymptotically stable,
-    i.e., asymptotically stable on $\mathbb{S}^2 \setminus \{- \gls{q_i_desired}\}$,
-    where the closed-loop vector field is undefined at the antipodal
-    configuration $\gls{q_i} = -\gls{q_i_desired}$, which is therefore excluded
-    from the domain of the result.
-    \label{Theorem.4:geometric_control_almost_globally_asymptotically_stable}
+    \eqref{eq.4:geometric_control} is asymptotically stable on
+    $\mathbb{S}^2 \setminus \{- \gls{q_i_desired}\}$.
+    \label{Theorem.4:geometric_control_asymptotically_stable}
 \end{theorem}
 
 \begin{proof}
+    The closed-loop vector field \eqref{eq.4:geometric_control} is
+    undefined at the antipodal configuration $\gls{q_i} = -\gls{q_i_desired}$,
+    since the denominator of $\gls{e_q_i}$ in \eqref{eq.4:new_err_ref_dynamic}
+    vanishes there. This point is therefore not an equilibrium of the
+    closed-loop system and is excluded from its state space, which is
+    $\mathbb{S}^2 \setminus \{-\gls{q_i_desired}\}$.
     Consider the Lyapunov candidate
     \begin{equation*}
-        V(\gls{q}) = \Psi(\gls{q}, \gls{q_desired}).
+        V(\gls{q_i}) = \Psi(\gls{q_i}, \gls{q_i_desired}).
     \end{equation*}
-    Unlike the error vector $\gls{e_q}$, which is undefined at the antipodal
+    Unlike the error vector $\gls{e_q_i}$, which is undefined at the antipodal
     configuration $\gls{q_i} = -\gls{q_i_desired}$, the scalar function $\Psi$ is
     continuous on the whole sphere $\mathbb{S}^2$, with
     \begin{equation*}
@@ -291,15 +295,15 @@ The control law above generates reference commands for the drone's low-level (in
 
 The proposed controller was implemented and evaluated through numerical simulations. The rigid body is initialized with a large pointing error. A step change in the desired pointing direction is introduced during the simulation to evaluate transient performance.
 
-The initial and desired configuration,
+The initial and desired configurations are
 \begin{equation}
     \mathbf{q}(t=0) = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}, 
     \mathbf{q}_{d1} = \begin{bmatrix} 0 \\ -0.0175 \\ -0.9998 \end{bmatrix},
-    \mathbf{q}_{d2} = \begin{bmatrix} 0 \\ -1 \\ 0 \end{bmatrix},
+    \mathbf{q}_{d2} = \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix},
 \end{equation}
-where the vector $\mathbf{q}_{d1}$ denotes a $179^\circ$ rotation around the $X$ axis. Then the $\mathbf{e}_3$ body-fixed axis must rotate back $89^\circ$ around the $Y$ axis to $\mathbf{q}_{d2}$
+where the vector $\mathbf{q}_{d1}$ denotes a $179^\circ$ rotation around the $X$ axis. Then the $\mathbf{e}_3$ body-fixed axis must rotate $90^\circ$ to $\mathbf{q}_{d2}$, which points along the $X$ axis.
 
-The results in Figure~\ref{fig.3:lyapunov_example_results} demonstrate smooth convergence of the pointing direction on $\Gamma^2$, monotonic decrease of the attitude error function. These results illustrated the theoretical stability analysis and highlight the advantages of the proposed geometric formulation. A more extensive explanations and formula deduction can be found in the original referenced paper \cite{rampAttitudeAngularVelocity2015}.
+The results in Figure~\ref{fig.3:lyapunov_example_results} demonstrate smooth convergence of the pointing direction on $\mathbb{S}^2$ and a monotonic decrease of the attitude error function before and after the step change of the desired direction. These results illustrate the theoretical stability analysis and highlight the advantages of the proposed geometric formulation. More extensive explanations and derivations can be found in the original referenced paper \cite{rampAttitudeAngularVelocity2015}.
 
 \begin{figure}[htbp]
 \centering
@@ -315,18 +319,18 @@ The results in Figure~\ref{fig.3:lyapunov_example_results} demonstrate smooth co
 \label{fig.3:lyapunov_example_results}
 \end{figure}
 
-\subsubsection{Radii Controller}
+\subsubsection{Radial Controller}
 
-As seen in \eqref{eq.4:decomposed_objectives} the objective for the controller was separated in two parts having the motion on the two sphere updated the radial update happens as  define by the radial control law \eqref{eq.4:radial_control}
- 
+As seen in \eqref{eq.4:decomposed_objectives}, the objective is split into two parts: with the motion on the two-sphere handled by \eqref{eq.4:geometric_control}, the radius is updated by the radial control law \eqref{eq.4:radial_control}:
+
 \begin{equation}
-\dot{r}_i = \gls{k_radii} e^{-( \|\gls{e_q_i}\| )^2}
+\dot{r}_i = \gls{k_radii} e^{-\|\gls{e_q_i}\|^2}
 \left( \gls{r_desired} - \gls{r_i} \right),
 \label{eq.4:radial_control}
 \end{equation}
 being $\gls{e_q_i}$ the reduced-attitude error defined in \eqref{eq.4:new_err_ref_dynamic} and $\gls{k_radii} > 0$ a constant scalar gain.
 
-Notice that the gain is modulated by an exponential term that depends on the reduced-attitude error. Consequently, when the vector \gls{q} is nearly not aligned, with the desired direction \gls{q_desired}, the radial controller's effective gain reduces. This design prioritizes directional alignment before reducing the radial distance and enclosing the target.
+Notice that the gain is modulated by an exponential term that depends on the reduced-attitude error. Consequently, when the vector \gls{q_i} is far from aligned with the desired direction \gls{q_i_desired}, the radial controller's effective gain is reduced (by a factor bounded below by $e^{-1} \approx 0.37$, since $\|\gls{e_q_i}\|^2 < 1$). This design gives some priority to directional alignment before reducing the radial distance and enclosing the target.
 
 \begin{theorem}
     Consider the closed-loop system composed of the reduced-attitude dynamics
@@ -350,10 +354,10 @@ Notice that the gain is modulated by an exponential term that depends on the red
 The closed-loop system has a cascade structure: the reduced-attitude dynamics \eqref{eq.4:geometric_control} evolve independently of $\gls{r_i}$, while the radial dynamics \eqref{eq.4:radial_control} are driven by $\gls{e_q_i}$. This structure allows the attitude and radial subsystems to be analyzed separately and then combined.
 
 \paragraph{Attitude subsystem.}
-By Theorem~\ref{Theorem.4:geometric_control_almost_globally_asymptotically_stable}, for every $\gls{q_i}(0) \neq -\gls{q_i_desired}$, the trajectory $\gls{q_i}(t)$ converges asymptotically to $\gls{q_i_desired}$. Writing $\theta_i(t) \in [0,\pi)$ for the angular separation between $\gls{q_i}(t)$ and $\gls{q_i_desired}$, it follows from \eqref{eq.4:new_err_ref_dynamic} that
+By Theorem~\ref{Theorem.4:geometric_control_asymptotically_stable}, for every $\gls{q_i}(0) \neq -\gls{q_i_desired}$, the trajectory $\gls{q_i}(t)$ converges asymptotically to $\gls{q_i_desired}$. Writing $\theta_i(t)$ for the angular separation between $\gls{q_i}(t)$ and $\gls{q_i_desired}$, one has $\Psi = 2 - 2\cos(\theta_i/2)$, which is strictly increasing in $\theta_i \in [0,\pi]$. Since $\dot{\Psi} \le 0$ (proof of Theorem~\ref{Theorem.4:geometric_control_asymptotically_stable}), $\Psi(\gls{q_i}(t), \gls{q_i_desired}) \le \Psi(\gls{q_i}(0), \gls{q_i_desired}) < 2$, and therefore $\theta_i(t) \le \theta_i(0) < \pi$ for all $t \ge 0$. It follows from \eqref{eq.4:new_err_ref_dynamic} that
 \begin{equation*}
-    \|\gls{e_q_i}(t)\|^2 = \sin^2\!\left(\frac{\theta_i(t)}{2}\right) \in
-    [0, 1) \qquad \text{for all } t \ge 0.
+    \|\gls{e_q_i}(t)\|^2 = \sin^2\!\left(\frac{\theta_i(t)}{2}\right) \le \sin^2\!\left(\frac{\theta_i(0)}{2}\right) <
+    1 \qquad \text{for all } t \ge 0.
 \end{equation*}
 In particular, this bound holds uniformly in time, independently of
 $\gls{r_i}$.
@@ -379,12 +383,12 @@ $\lambda_i(t) \ge \lambda_{\min} > 0$ admits the solution
     \gls{e_r_i}(t) = \gls{e_r_i}(0)\, \exp\!\left(
     -\int_0^t \lambda_i(\tau)\, d\tau \right).
 \end{equation*}
-By the comparison lemma,
+Since $\int_0^t \lambda_i(\tau)\, d\tau \ge \lambda_{\min} t$,
 \begin{equation*}
     |\gls{e_r_i}(t)| \le |\gls{e_r_i}(0)|\, e^{-\lambda_{\min} t}
     \;\longrightarrow\; 0 \quad \text{as } t \to \infty,
-\end{equation*} 
-for every $\gls{e_r_i}(0) \in \mathbb{R}$, i.e., for every initial radius $\gls{r_i}(0) \in \mathbb{R}_{>0}$. Hence $\gls{r_i}(t) \to \gls{r_desired}$ exponentially, with no restriction on the magnitude of $\gls{r_i}(0)$ or $\gls{r_desired}$: the radial subsystem is globally exponentially stable, uniformly in the (bounded) attitude error signal driving it.
+\end{equation*}
+for every $\gls{e_r_i}(0) > -\gls{r_desired}$, i.e., for every initial radius $\gls{r_i}(0) \in \mathbb{R}_{>0}$. Moreover, the exponential factor is positive, so $\gls{e_r_i}(t)$ keeps the sign of $\gls{e_r_i}(0)$ while $|\gls{e_r_i}(t)|$ is non-increasing; hence $\gls{r_i}(t)$ remains between $\gls{r_i}(0)$ and $\gls{r_desired}$, and in particular $\gls{r_i}(t) > 0$ for all $t \ge 0$, i.e., the physical domain $\mathbb{R}_{>0}$ is forward invariant. Hence $\gls{r_i}(t) \to \gls{r_desired}$ exponentially, with no restriction on the magnitude of $\gls{r_i}(0)$ or $\gls{r_desired}$: the radial subsystem is exponentially stable on the physical domain $\gls{r_i} > 0$, uniformly in the (bounded) attitude error signal driving it.
 
 \paragraph{Cascade conclusion.}
 The attitude subsystem shows that $\gls{q_i}(t) \to \gls{q_i_desired}$ for every $\gls{q_i}(0)
@@ -401,43 +405,44 @@ directly: every trajectory initialized with $\gls{q_i}(0) \neq
     \qquad \text{as } t \to \infty,
     \qquad \forall i = 1,\dots,\gls{n_D}.
 \end{equation*}
+This establishes attractivity. Lyapunov stability of the combined equilibrium also holds: the attitude equilibrium $\gls{q_i} = \gls{q_i_desired}$ is Lyapunov stable by Theorem~\ref{Theorem.4:geometric_control_asymptotically_stable}, and the radial error satisfies $|\gls{e_r_i}(t)| \le |\gls{e_r_i}(0)|$ for all $t \ge 0$ regardless of the attitude trajectory, so for every $\varepsilon > 0$ there exists $\delta > 0$ such that initial conditions within $\delta$ of the equilibrium remain within $\varepsilon$ of it for all $t \ge 0$.
 Excluding each antipodal configuration $\gls{q_i} =
 -\gls{q_i_desired}$, at which the control law is undefined as noted in
-Theorem~\ref{Theorem.4:geometric_control_almost_globally_asymptotically_stable},
-the equilibrium $\gls{q_i} = \gls{q_i_desired}$, $\gls{r_i} =
+Theorem~\ref{Theorem.4:geometric_control_asymptotically_stable},
+being both Lyapunov stable and attractive, the equilibrium $\gls{q_i} = \gls{q_i_desired}$, $\gls{r_i} =
 \gls{r_desired}$ is asymptotically stable on
 $\left(\mathbb{S}^2 \setminus \{-\gls{q_i_desired}\}\right) \times
 \mathbb{R}_{>0}$, for every $i = 1,\dots,\gls{n_D}$.
 \end{proof}
 
 \subsubsection{Simulation results}
-Given Theorem~\ref{Theorem.4:Radial_control_globally_asymptotically_stable} and the decomposition of the desired position in \eqref{eq.4:desired_position_decomposition}, together with the decomposed objectives in \eqref{eq.4:decomposed_objectives}, it follows that, the closed-loop system, under the tracking assumption, evolves asymptotically toward the main objective \gls{p_i_desired}.
+Given Theorem~\ref{Theorem.4:Radial_control_globally_asymptotically_stable} and the decomposition of the desired position in \eqref{eq.4:desired_position_decomposition}, together with the decomposed objectives in \eqref{eq.4:decomposed_objectives}, it follows that the closed-loop system, under the tracking assumption, for a static target and with the \gls{APF} inactive, evolves asymptotically toward the main objective \gls{p_i_desired}.
 
-In Figure~\ref{fig.4:Lyapunov_and_radii} it is possible to see two circles the current radius \gls{sphere_radius} the drone is encircling the target with, in blue, and the final desired radii $\gls{r_desired} = 2$ that the agent must get to, in red. In Figure~\ref{fig.4:radii_evolution_in_time} is possible to see the intra distance of the agent and the target over the entire simulation period of time.
+In Figure~\ref{fig.4:Lyapunov_and_radii} it is possible to see two spheres: the current radius \gls{r_i} with which the drone is encircling the target, in blue, and the final desired radius $\gls{r_desired} = 2$~m that the agent must reach, in red. In Figure~\ref{fig.4:radii_evolution_in_time} it is possible to see the distance between the agent and the target over the entire simulation period. These two figures were obtained with an earlier prototype, in which the radial gain depended on the cosine of the pointing error instead of the exponential of \eqref{eq.4:radial_control}; the qualitative behavior is the same.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.8\textwidth]{5-Figures/Chapter4/Radii/lyapunov_radii.pdf}
-  \caption[Trajectory for 1 drone with the radial sphere visible]{Trajectory for 1 drone mid simulation. The blue sphere is current radius, red sphere is desired radius}
+  \caption[Trajectory for 1 drone with the radial sphere visible]{Trajectory for 1 drone mid simulation. The blue sphere is the current radius; the red sphere is the desired radius.}
   \label{fig.4:Lyapunov_and_radii}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.8\textwidth]{5-Figures/Chapter4/Radii/radiii_distance.pdf}
-  \caption{Intra distance between agent and target.}
+  \caption[Distance between agent and target]{Distance between agent and target.}
   \label{fig.4:radii_evolution_in_time}
 \end{figure}
 
-\section{Safe Guard Artificial Potential Functions}
+\section{Safeguard Artificial Potential Field}
 
-Although the introduction of the radii controller improves tracking of the Lyapunov-based controller, it does not guarantee collision avoidance between agents as they move toward their assigned Fibonacci lattice points. To enhance system safety, an \gls{APF} is introduced to generate repulsive effects on the reference positions, preventing inter-agent collisions during transients. Furthermore, given the presence of the radii controller and appropriately tuned gains, each \gls{UAV} is assumed to accurately track its reference, resulting in minimal deviation between desired and actual positions.
+Although the radial controller shapes the approach of the Lyapunov-based reference toward the target, it does not guarantee collision avoidance between agents as they move toward their assigned Fibonacci lattice points. To enhance system safety, an \gls{APF} is introduced to generate repulsive effects on the reference positions, reducing the risk of inter-agent collisions during transients. Furthermore, given the Mellinger inner-loop controller and appropriately tuned gains, each \gls{UAV} is assumed to accurately track its reference, resulting in minimal deviation between desired and actual positions.
 
 The \gls{APF} is applied at the reference level rather than directly at the actuation level. This design choice increases modularity and preserves the structure of the low-level controller, keeping it decoupled from higher-level coordination strategies. 
 
 The safeguard operates directly on the two-sphere $\mathbb{S}^2$ and modifies only the reference direction $\gls{q_i}$. At each control step, the reference directions \gls{q_i} of all \gls{UAV}s, relative to the target and computed by the geometric controller, are used.
 
-Pairwise geodesic distances on $\mathbb{S}^2$ are then computed. Let \gls{d_ij_geo} denote the spherical geodesic distance between UAVs $i$ and $j$. A minimum safe separation $\gls{min_dist} > 0$ is defined, chosen here as half of the average geodesic distance between the desired Fibonacci configuration directions \gls{q_desired}. For each neighboring \gls{UAV} satisfying $\gls{d_ij_geo} < \gls{min_dist}$, a repulsive tangential displacement is generated. The outward normal direction at \gls{q_i} is given by $\mathbf{n}_i = \gls{q_i}$ being the relative displacement vector given by $\boldsymbol{\Delta}_{ij} = \gls{q_i} - \mathbf{q}_j$ is decomposed into radial and tangential components. Only the tangential component
+Pairwise geodesic distances on $\mathbb{S}^2$ are then computed. Let \gls{d_ij_geo} denote the spherical geodesic distance between UAVs $i$ and $j$. A minimum safe separation $\gls{min_dist} > 0$ is defined, chosen here from the geodesic distances on the unit sphere (in radians) between the desired Fibonacci configuration directions \gls{q_desired}. It is half of the average, over all points, of the smallest geodesic distance between any two of the neighbors of that point, where the neighbors of each point are given by the Delaunay graph of Section~\ref{sec.4:Spatial Network explained}. For each neighboring \gls{UAV} satisfying $\gls{d_ij_geo} < \gls{min_dist}$, a repulsive tangential displacement is generated. The outward normal direction at \gls{q_i} is given by $\mathbf{n}_i = \gls{q_i}$. The relative displacement vector $\boldsymbol{\Delta}_{ij} = \gls{q_i} - \mathbf{q}_j$ is decomposed into radial and tangential components. Only the tangential component
 \begin{equation}
     \boldsymbol{\Delta}_{ij}^t
     =
@@ -449,31 +454,31 @@ is retained, ensuring that the safeguard does not interfere with radial stabiliz
 \begin{equation}
     \mathbf{f}_{ij}
     =
-    (\gls{min_dist} - \gls{d_ij_geo})
+    k_{\mathrm{apf}}\,(\gls{min_dist} - \gls{d_ij_geo})
     \frac{\boldsymbol{\Delta}_{ij}^t}{\|\boldsymbol{\Delta}_{ij}^t\|}
 \end{equation}
-if $\gls{d_ij_geo} < \gls{min_dist}$ and zero otherwise. The total artificial potential displacement is obtained by summing all active pairwise contributions:
+if $\gls{d_ij_geo} < \gls{min_dist}$ and $\boldsymbol{\Delta}_{ij}^t \neq \mathbf{0}$, and zero otherwise, where $k_{\mathrm{apf}} > 0$ is the repulsive gain. The total artificial potential displacement is obtained by summing all active pairwise contributions:
 \begin{equation}
     \mathbf{f} = \sum_{j \neq i} \mathbf{f}_{ij}.
 \end{equation}
-To prevent excessive deviation from the nominal reference, the resulting displacement is saturated to a bounded magnitude (at most \gls{min_dist}), and the corrected reference is re-projected onto the sphere:
+To prevent excessive deviation from the nominal reference, the resulting displacement is saturated to a bounded magnitude (at most \gls{min_dist}), giving $\mathbf{f}_{\mathrm{sat}} = \mathbf{f}\,\min\!\left(1, \gls{min_dist}/\|\mathbf{f}\|\right)$, and the corrected reference is re-projected onto the sphere:
 \begin{equation}
     \gls{tilde_q_i} =
     \Pi^{1,\mathbf{0}}
     \left(
-        \gls{q_i} + \mathbf{f}
+        \gls{q_i} + \mathbf{f}_{\mathrm{sat}}
     \right).
     \label{eq:apf_result}
 \end{equation}
-The safeguard therefore produces a modified reference direction $\gls{tilde_q_i}$, used in place of \gls{q_i} in the position reference $\mathbf{p}_i^{\mathrm{ref}}$, that maintains spherical consistency while enforcing minimum separation during transients.
+The safeguard therefore produces a modified reference direction $\gls{tilde_q_i}$ that maintains spherical consistency while promoting separation between agents during transients. This corrected direction overwrites the guidance state, i.e., $\gls{q_i} \leftarrow \gls{tilde_q_i}$: it is used in the position reference $\mathbf{p}_i^{\mathrm{ref}}$ and is also the state from which the geometric controller \eqref{eq.4:geometric_control} is integrated at the next step, so the \gls{APF} correction feeds back into the reduced-attitude dynamics.
 
 \paragraph*{Stability Discussion}
 
-The \gls{APF} term acts as a bounded perturbation to the nominal reduced-attitude reference. Even if the perturbation is tangential and bounded having, in most cases, the stability of the reduced-attitude equilibrium preserved this does not mean that the system is still guaranteed stable as the \gls{APF} as no such guarantees, if a \gls{CBF} was to be used instead it may be possible to guarantee such claims.
+The \gls{APF} term acts as a bounded perturbation to the nominal reduced-attitude reference. Although the perturbation is tangential and bounded, no stability guarantee is provided when the \gls{APF} is active, since Theorems~\ref{Theorem.4:geometric_control_asymptotically_stable} and~\ref{Theorem.4:Radial_control_globally_asymptotically_stable} do not account for it; a \gls{CBF} could be used instead to obtain such guarantees.
 
 In practice, this mechanism improves safety during convergence by reducing the likelihood of collisions, while allowing the Lyapunov-based controller to recover the desired encirclement configuration once agents are sufficiently separated. 
 
-In Figure~\ref{fig.4:APF_test} it is possible to see the difference of having an \gls{APF}, this setup was made on purpose for agents to have to pass closely to each other and having a safety boundary that is half of the distance between agents final position in this case $(\gls{r_desired} \pi/6)$ might be more than necessary in a well tuned system, but it shows the correct behavior of agent collision avoidance.
+In Figure~\ref{fig.4:APF_test} it is possible to see the difference of having an \gls{APF}. This setup was designed on purpose so that agents have to pass close to each other. A safety boundary of half of the nearest-neighbor geodesic distance between the agents' final directions, in this case $\gls{min_dist} = \pi/3$~rad (i.e., an arc length of $\gls{r_desired}\pi/3$ at the desired radius), might be more than necessary in a well-tuned system, but it shows the agents moving away from each other as intended.
 
 \begin{figure}[htbp]
 \centering
@@ -486,28 +491,28 @@ In Figure~\ref{fig.4:APF_test} it is possible to see the difference of having an
 \subfloat[Top]{\includegraphics[width=3.5cm]{5-Figures/Chapter4/APF_test/APF_test_top_active.pdf}}\hfil
 \subfloat[Side]{\includegraphics[width=3.5cm]{5-Figures/Chapter4/APF_test/APF_test_side_active.pdf}}
 
-\caption{Simulation results of APF use (1st inactive, 2nd active).}
+\caption[Simulation results of APF use]{Simulation results of APF use (top row: APF inactive; bottom row: APF active).}
 \label{fig.4:APF_test}
 \end{figure}
 
 \section{Spatial Network} \label{sec.4:Spatial Network explained}
 
-The concept of a spatial network was previously introduced in Section~\ref{sec.3:Network topologies}. In the present context, the network is recomputed at every time step, ensuring that connections between agents reflect their current spatial configuration.
+The concept of a spatial network was previously introduced in Section~\ref{sec.3:Network topologies}. In the present context, the network can be recomputed at every time step, so that the connections between agents reflect their current spatial configuration. In the simulations of this chapter it is computed once, from the desired Fibonacci points, and is used to define \gls{min_dist}.
 
-However, methods based on a fixed number of $k$-nearest neighbors or on a max distance-based communication thresholds present important limitations. These approaches rely on static parameters that may not be suitable for dynamic scenarios.
+However, methods based on a fixed number of $k$-nearest neighbors or on a maximum-distance communication threshold present important limitations. These approaches rely on static parameters that may not be suitable for dynamic scenarios.
 
-For instance, in the case of $k$-nearest neighbors, imposing a fixed number of connections can be overly restrictive, failing to capture all relevant neighboring relationships. Figure~\ref{fig.4:KNN_problems} illustrates that if the number of $k$ neighbors is too low then  some edges that should define the natural boundaries between regions are neglected. If a high value of $k$ is considered then some connections will exist and not be necessary becoming unnecessary calculations that are overhead for most agents.  
+For instance, in the case of $k$-nearest neighbors, imposing a fixed number of connections can be overly restrictive, failing to capture all relevant neighboring relationships. Figure~\ref{fig.4:KNN_problems} illustrates that if the number of $k$ neighbors is too low, then some edges that should define the natural boundaries between regions are neglected. If a high value of $k$ is considered, unnecessary connections are created, adding computational overhead for most agents.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\textwidth]{5-Figures/Chapter4/Networks/KNN_problems.pdf}
-  \caption{Demonstration of k-nearest neighbor faults.}
+  \caption[Demonstration of k-nearest neighbor limitations]{Demonstration of $k$-nearest neighbor limitations.}
   \label{fig.4:KNN_problems}
 \end{figure}
 
 Similarly, distance-based communication models, where agents connect if they lie within a fixed radius, are also problematic. As agents move, maintaining connectivity may require dynamically increasing the communication radius. Otherwise, agents may lose connectivity entirely when their mutual distances exceed the predefined threshold, potentially resulting in a disconnected network.
 
-To address these issues, the communication graph is instead defined using the Delaunay triangulation. This methodology provides an adaptive and topology-preserving representation of agent connectivity, ensuring that neighboring relationships are consistently maintained as agents move. Figure~\ref{fig.4:Delaunay Triangulation} illustrates the resulting triangulation and the corresponding communication links between agents.
+To address these issues, the communication graph is instead defined using the Delaunay triangulation. This methodology provides an adaptive and topology-preserving representation of agent connectivity, ensuring that neighboring relationships are consistently maintained as agents move. Figure~\ref{fig.4:Delaunay Triangulation} illustrates the resulting triangulation and the corresponding communication links between agents, shown in $\mathbb{R}^2$ for clarity; in the encirclement problem the same construction is applied to the agents' positions in $\mathbb{R}^3$.
 
 \begin{figure}[htbp]
   \centering
@@ -519,9 +524,9 @@ To address these issues, the communication graph is instead defined using the De
 
 \section{Consensus}
 
-Consensus has been thoroughly referenced and explained in Section~\ref{sec.3:Consensus-Based Coordination}. In practice, each agent only has access to its own noisy measurements, obtained by corrupting the ground truth with artificial noise. A consensus algorithm is therefore employed, allowing all agents to share information and collectively estimate the target's position.
+Consensus has been introduced in Section~\ref{sec.3:Consensus-Based Coordination}. In practice, each agent only has access to its own noisy measurements, obtained by corrupting the ground truth with artificial noise. A consensus algorithm is therefore employed, allowing all agents to share information and collectively estimate the target's position.
 
-Agents communicate under the graph created via the  Delaunay Triangulation method. To account for the dynamic nature of the moving target, an exponential moving average (\gls{EMA}), as previously mentioned in Section~\ref{sec.3:Consensus-Based Coordination}, is used, enabling the estimate to adapt to new measurements while filtering out noise.
+Agents communicate over the graph obtained from the Delaunay triangulation. To account for the dynamic nature of the moving target, an exponential moving average (\gls{EMA}), as previously mentioned in Section~\ref{sec.3:Consensus-Based Coordination}, is used, enabling the estimate to adapt to new measurements while filtering out noise.
 
 Figure~\ref{fig.4:Consensus between 3 agents of target position} shows the target's ground truth location alongside the estimates obtained by three chasers. As expected, all agents converge to the same, or nearly the same, estimate of the target's position. Note that the lines in the figure do not represent the agents themselves, but rather each agent's estimate of the target position. It should also be noted that this consensus scheme assumes instantaneous communication between agents, i.e., no communication delay is considered, and no stability analysis or proofs accounting for such delay are provided.
 
@@ -532,7 +537,7 @@ Figure~\ref{fig.4:Consensus between 3 agents of target position} shows the targe
   \label{fig.4:Consensus between 3 agents of target position}
 \end{figure}
 
-The target estimation block introduced in Figure~\ref{fig.4:simple_controller_architecture} can now be decomposed into its constituent sub-blocks, as shown in Figure~\ref{fig.4:Target_estimation_diagram}. The ground truth target position is corrupted with $5\%$ noise to simulate the agents' measurements, after which the agent \gls{EMA} and agent network consensus are applied. The resulting estimate is then used by each of the agents.
+The target estimation block introduced in Figure~\ref{fig.4:simple_controller_architecture} can now be decomposed into its constituent sub-blocks, as shown in Figure~\ref{fig.4:Target_estimation_diagram}. The ground truth target position is corrupted with additive zero-mean Gaussian noise with a standard deviation of \SI{0.05}{\meter} on each axis to simulate the agents' measurements, after which the agent \gls{EMA} and agent network consensus are applied. The resulting estimate is then made available to each of the agents. The simulations of Section~\ref{sec.4:simulations} use the true target position instead, so that the behavior of the path planner can be observed in isolation; the estimation block is included in the simulations of Chapters~\ref{cha:Decentralized Development} and~\ref{cha:Generalized Development}.
 
 \begin{figure}[htbp]
 \centering
@@ -543,14 +548,14 @@ The target estimation block introduced in Figure~\ref{fig.4:simple_controller_ar
 
 \section{Desired position assignment}
 
-Instead of each agent moving toward a randomly selected Fibonacci point on the sphere, the drones are assigned to target points using the Munkres algorithm~\cite{3800020109}. A cost matrix is defined using the geodesic distance between each Fibonacci point \gls{p_i_desired} and current location \gls{chaser_pos}, projected onto the two-sphere with radius \gls{r_desired}. The algorithm then computes an optimal solution to the \gls{GNN} assignment problem, minimizing the total assignment cost. No custom implementation was developed, instead, the built-in \(\text{MATLAB}^\text{\textregistered}\) \cite{MATLAB:R2024a} function \textit{assignmunkres} \cite{MATLAB_assignmunkres} was used.
+Instead of each agent moving toward a randomly selected Fibonacci point on the sphere, the drones are assigned to target points by solving an optimal assignment problem, for which the Munkres algorithm is the classical method~\cite{3800020109}. A cost matrix is defined using the geodesic distance between each Fibonacci point \gls{p_i_desired} and current location \gls{chaser_pos}, projected onto the two-sphere with radius \gls{r_desired}. The algorithm then computes an optimal solution to the \gls{GNN} assignment problem, minimizing the total assignment cost. No custom implementation was developed; instead, the function \textit{linear\_sum\_assignment} of the SciPy library \cite{scipy2020} was used. The assignment is computed once, from the initial positions.
 
 % ===================== Simulation Results =====================
 \section{Simulation Results} \label{sec.4:simulations}
 
-Four encirclement scenarios are evaluated in simulation: a five-drone case, selected to facilitate visualization and analysis, and a larger involving 31-agents scenario, each paired with either a stationary or a moving target. The simulation and control parameters are summarized in Table~\ref{tab.4:all_params}.
+Four encirclement scenarios are evaluated in simulation: a five-drone case, selected to facilitate visualization and analysis, and a larger 31-agent scenario, each paired with either a stationary or a moving target. The simulation and control parameters are summarized in Table~\ref{tab.4:all_params}.
 
-The target reference position \gls{target_pos_desired} and velocity \gls{target_vel_desired},follows the trajectory defined in Equation~\eqref{eq.4:sim_target_motion} for the dynamic tests and has position $\begin{bmatrix} 0,& 0,& 5\end{bmatrix}$ with velocity zero for the static ones. The target is modeled using the same nonlinear dynamics and controller structure as the chaser drones, with the parameters listed in Table~\ref{tab.4:all_params}. 
+The target reference position \gls{target_pos_desired} and velocity \gls{target_vel_desired} follow the trajectory defined in Equation~\eqref{eq.4:sim_target_motion} for the dynamic tests; for the static tests the target has position $\begin{bmatrix} 0,& 0,& 5\end{bmatrix}$~m with zero velocity. The target is modeled using the same nonlinear dynamics and controller structure as the chaser drones, with the parameters listed in Table~\ref{tab.4:all_params}. 
 
 As noted in~\cite{mycielskiTheoriesPursuitEvasion1988}, regardless of the implementation, successful encirclement or capture requires the chasers to have a maximum velocity at least equal to that of the target. This condition is satisfied here, since the target and chasers share the same dynamic model and, consequently, the same maximum velocity.
 
@@ -594,14 +599,15 @@ where $k$ denotes the discrete time-step index.
     Desired sphere radius \gls{r_desired} & $2~\mathrm{m}$ \\
     Geometric gain \gls{k_geo} & $5$ \\
     Radial gain \gls{k_radii} & $0.3$ \\
-    Measurements noise & $\gls{target_pos} \pm 5\%$ \\
+    Repulsive gain $k_{\mathrm{apf}}$ & $5$ \\
+    Measurement noise (std.\ per axis), Chapter~\ref{cha:Decentralized Development} only & $0.05~\mathrm{m}$ \\
     \hline
     \multicolumn{2}{c}{\textit{Nonlinear Controller Parameters}} \\
     \hline
     Mass \gls{drone_mass} & $5~\mathrm{kg}$ \\
     Inertia matrix \gls{drone_inertial_matrix} & $\mathrm{diag}(0.02,\;0.02,\;0.03)$ \\
     Drag coefficient \gls{p_drag_coef} & $0$ \\
-    Proportional gain \gls{K_p} & $\mathrm{diag}(150,\;150,\;150)$ \\
+    Proportional gain \gls{K_p} & $\mathrm{diag}(50,\;50,\;50)$ \\
     Velocity gain \gls{K_v} & $\mathrm{diag}(15,\;15,\;15)$ \\
     Integral gain \gls{K_i} & $\mathbf{0}_{3\times3}$ \\
     Attitude gain \gls{K_r} & $\mathrm{diag}(8,\;8,\;8)$ \\
@@ -610,7 +616,7 @@ where $k$ denotes the discrete time-step index.
     \end{tabular}
 \end{table}
 
-All figures present the following information: evolution of the encirclement radius, the resulting trajectories, the inter-agent distances and, the tracking error between agent position \gls{chaser_pos} and desired position $\gls{q_i} \gls{r_i}$.
+All figures present the following information: evolution of the encirclement radius, the resulting trajectories, the inter-agent distances and the tracking error between agent position \gls{chaser_pos} and position reference $\mathbf{p}_i^{\mathrm{ref}} = \gls{target_pos} + \gls{r_i}\gls{q_i}$. In the inter-agent distance plots, the Euclidean distances between agents are shown in meters, while the dashed line marks the minimum safety distance \gls{min_dist}, a geodesic angle on the unit sphere, converted to the corresponding Euclidean separation at the desired radius, $2\gls{r_desired}\sin(\gls{min_dist}/2)$, i.e., \SI{1.49}{\meter} for five agents and \SI{0.61}{\meter} for 31 agents.
 
 % =====================
 %   5 agent simulations
@@ -629,7 +635,7 @@ Figure~\ref{fig.4:multiple_results_joined_5_agents_static} summarizes the result
     \label{fig.4:multiple_results_joined_5_agents_static}
 \end{figure}
 
-Figure~\ref{fig.4:multiple_results_joined_5_agents_static} represents how agents encircle a static target, in this case, radial error tends to zero after approximately 15 to 20 seconds having the tracking error between the path planning given point $\gls{q_i} \gls{r_i}$ tend to zero after only 5 second, indicating that after the first 5 seconds the Mellinger controller is capable of tracking the given reference almost without error. The inter-agent distance is always above the minimal value and the drone trajectory shows how agents prioritize aligning the direction in the two-sphere \gls{q_i} with \gls{q_desired}
+Figure~\ref{fig.4:multiple_results_joined_5_agents_static} represents how agents encircle a static target. In this case, the radial error tends to zero after approximately 15 to 20 seconds, while the tracking error with respect to the path-planning reference $\mathbf{p}_i^{\mathrm{ref}}$ tends to zero after only 5 seconds, indicating that after the first 5 seconds the Mellinger controller is capable of tracking the given reference almost without error. The inter-agent distance is always above the minimal value and the drone trajectory shows how agents prioritize aligning the direction in the two-sphere \gls{q_i} with \gls{q_i_desired}.
 
 
 \paragraph{5 agent simulation for a dynamic target}
@@ -646,16 +652,16 @@ Figure~\ref{fig.4:multiple_results_joined_5_agents_dynamic} summarizes the resul
     \label{fig.4:multiple_results_joined_5_agents_dynamic}
 \end{figure}
 
-Figure~\ref{fig.4:multiple_results_joined_5_agents_dynamic} illustrates how the agents interact with the moving target and with one another. The radial distance plot shows that the agents quickly reduce their distance to the target, settling into a persistent but bounded formation error after approximately 10 seconds. This indicates that the agents are well aligned angularly with their desired direction on the two-sphere \gls{q_desired}, but never converge exactly to the desired radial distance \gls{r_desired}. This residual error is attributed to the circular motion of the target: as the target moves toward a given agent, the instantaneous radial error briefly drops below the desired value (i.e., the agent momentarily gets closer to the target than intended), producing the oscillatory pattern observed in the radial distance history.
+Figure~\ref{fig.4:multiple_results_joined_5_agents_dynamic} illustrates how the agents interact with the moving target and with one another. The radial distance plot shows that the agents quickly reduce their distance to the target, settling into a persistent but bounded formation error after approximately 10 seconds, without ever converging exactly to the desired radial distance \gls{r_desired}. This residual error is attributed to the circular motion of the target: as the target moves toward a given agent, the radial distance briefly drops below the desired value (i.e., the agent momentarily gets closer to the target than intended), producing the oscillatory pattern observed in the radial distance history.
 
-This behavior is corroborated by the tracking error plot, which confirms that the chasers do not converge exactly to their desired path planning references $\gls{q_i} \gls{r_i}$: the tracking error remains consistently greater than one, stabilizing at an almost constant value between \SI{1.00}{\meter} and \SI{1.25}{\meter}. Throughout the simulation, the inter-agent distance never falls below the minimum safety distance \gls{min_dist}, which is defined as half of the average distance between neighboring Fibonacci sphere points. Finally, the trajectory plot shows the motion of the target and of all agents, from their initial positions through to encirclement, including the continuous circular motion the agents perform while tracking the moving target. Since the tracking controller does not use target velocity feedback, this lack of velocity information is a likely contributor to the steady-state tracking error observed above.
+This behavior is corroborated by the tracking error plot, which confirms that the chasers do not converge exactly to their desired path planning references $\mathbf{p}_i^{\mathrm{ref}}$: the tracking error stabilizes at an almost constant value of approximately \SI{1}{\meter}. Throughout the simulation, the inter-agent distance never falls below the minimum safety distance \gls{min_dist}, as defined for the \gls{APF} safeguard. Finally, the trajectory plot shows the motion of the target and of all agents, from their initial positions through to encirclement, including the continuous circular motion the agents perform while tracking the moving target. Since the tracking controller does not use target velocity feedback, this lack of velocity information is a likely contributor to the steady-state tracking error observed above.
 
 % =====================
 %   31 agent simulations
 % =====================
 
 \paragraph{31-agent simulation for a static target}
-Figure~\ref{fig.4:multiple_results_joined_31_agents_static} summarizes the results for the thirty one drone scenario with a stationary target.
+Figure~\ref{fig.4:multiple_results_joined_31_agents_static} summarizes the results for the 31-drone scenario with a stationary target.
 
 \begin{figure}
     \subfloat[Radial Distance to Target]{\includegraphics[width=0.45\columnwidth]{5-Figures/Chapter4/static_simulation/radial_hist_31_agents.pdf}}
@@ -668,10 +674,10 @@ Figure~\ref{fig.4:multiple_results_joined_31_agents_static} summarizes the resul
     \label{fig.4:multiple_results_joined_31_agents_static}
 \end{figure}
 
-Figure~\ref{fig.4:multiple_results_joined_31_agents_static} has the almost same results as the five agent case showing the capability of the system to handle a much bigger formation. It is worth to note how the inter-agent distance is continuously above the minimal safety distance but that this minimal safety distance is much lower than in the 5 drone case, this is expected since for the same sphere surface if more fibonacci points are added the average distance between fibonacci points is smaller.
+Figure~\ref{fig.4:multiple_results_joined_31_agents_static} shows almost the same results as the five-agent case, showing the capability of the system to handle a much bigger formation. It is worth noting that the inter-agent distance is above the minimal safety distance after the first \SI{0.2}{\second} (a few agents are closer than this at their random initial positions), but that this minimal safety distance is much lower than in the five-drone case. This is expected, since for the same sphere surface, if more Fibonacci points are added, the average distance between Fibonacci points is smaller.
 
 \paragraph{31-agent simulation for a dynamic target}
-Figure~\ref{fig.4:multiple_results_joined_31_agents_dynamic} summarizes the results for the thirty one drone scenario with a moving target. 
+Figure~\ref{fig.4:multiple_results_joined_31_agents_dynamic} summarizes the results for the 31-drone scenario with a moving target. 
 
 \begin{figure}
     \subfloat[Radial Distance to Target]{\includegraphics[width=0.45\columnwidth]{5-Figures/Chapter4/dynamic_simulation/radial_hist_31_agents.pdf}}
@@ -684,6 +690,6 @@ Figure~\ref{fig.4:multiple_results_joined_31_agents_dynamic} summarizes the resu
     \label{fig.4:multiple_results_joined_31_agents_dynamic}
 \end{figure}
 
-Figure~\ref{fig.4:multiple_results_joined_31_agents_dynamic} illustrates once again how the system architecture works well in the case of a large formation, it is also clear to see that as in the 5 agent formation the distance to the target does not stabilize and keeps a constant margin or error above and below the desired value, from the trajectory this effect is also visible. tracking error also stabilizes at almost the same error as in the five agent formation (1 meter) in both cases.
+Figure~\ref{fig.4:multiple_results_joined_31_agents_dynamic} illustrates that the architecture also scales to a large formation. As in the five-agent formation, the distance to the target does not settle and keeps oscillating within a bounded margin above and below the desired value, an effect also visible in the trajectory. The tracking error also stabilizes at almost the same value as in the five-agent formation (approximately \SI{1}{\meter}). As in the static case, a few agents start closer than \gls{min_dist} at their random initial positions, and all pairs are above it after the first \SI{0.2}{\second}.
 
-\paragraph{Conclusions} Across all four scenarios, the proposed control strategy achieves encirclement of the target, being the objectives reached with a near zero error for the static cases and a continuous, but non varying, error for the moving ones. It is thought that if future works implemented the tracking of not only target position but also the target velocity the error associated with the moving target simulations may reduce.
+\paragraph{Conclusions} Across all four scenarios, the proposed control strategy achieves encirclement of the target, being the objectives reached with a near-zero error for the static cases and a persistent, bounded error for the moving ones. Future work could reduce the error in the moving-target simulations by tracking not only the target position but also the target velocity.
